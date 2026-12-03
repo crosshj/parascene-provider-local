@@ -8,7 +8,9 @@ const { execFile } = require("child_process");
 const { promisify } = require("util");
 
 const execFileAsync = promisify(execFile);
+const { probeVideo } = require("./video-prepare.js");
 const FFMPEG = process.env.FFMPEG_PATH || "ffmpeg";
+const FFPROBE = process.env.FFPROBE_PATH || "ffprobe";
 
 /**
  * Transcode a Comfy video artifact to the delivery profile:
@@ -106,6 +108,108 @@ async function transcodeToDeliveryMp4(inputPath, outputPath) {
   return { outputPath };
 }
 
+/**
+ * Copy a given audio track (file or video) onto a delivery video.
+ * Keeps the video's length: a short track is padded, a long one is trimmed.
+ * No-op when the source has no audio stream.
+ *
+ * @param {string} videoPath
+ * @param {string} sourcePath
+ * @returns {Promise<{ muxed: boolean }>}
+ */
+async function muxSourceAudioOntoVideo(videoPath, sourcePath) {
+  if (!videoPath || !fs.existsSync(videoPath)) {
+    throw new Error("Source audio mux: delivery video missing.");
+  }
+  if (!sourcePath || !fs.existsSync(sourcePath)) {
+    throw new Error("Source audio mux: driving video missing.");
+  }
+
+  let probeOut = "";
+  try {
+    const { stdout } = await execFileAsync(FFPROBE, [
+      "-v",
+      "error",
+      "-select_streams",
+      "a:0",
+      "-show_entries",
+      "stream=codec_type",
+      "-of",
+      "csv=p=0",
+      sourcePath,
+    ]);
+    probeOut = String(stdout || "");
+  } catch {
+    probeOut = "";
+  }
+  if (!probeOut.includes("audio")) return { muxed: false };
+
+  const videoProbe = await probeVideo(videoPath);
+  const seconds = Number(videoProbe.durationSeconds);
+  if (!(seconds > 0)) {
+    throw new Error("Source audio mux: delivery video has no duration.");
+  }
+  const dur = seconds.toFixed(3);
+
+  const tmpName = `mux_${Date.now()}_${crypto.randomBytes(3).toString("hex")}.mp4`;
+  const tmpPath = path.join(os.tmpdir(), tmpName);
+  const args = [
+    "-y",
+    "-i",
+    videoPath,
+    "-i",
+    sourcePath,
+    "-filter_complex",
+    `[1:a:0]apad=whole_dur=${dur}[a]`,
+    "-map",
+    "0:v:0",
+    "-map",
+    "[a]",
+    "-c:v",
+    "copy",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-t",
+    dur,
+    "-movflags",
+    "+faststart",
+    tmpPath,
+  ];
+
+  try {
+    await execFileAsync(FFMPEG, args, { maxBuffer: 16 * 1024 * 1024 });
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      /* ignore */
+    }
+    throw new Error(
+      `Source audio mux failed: ${err?.stderr || err?.message || err}`,
+    );
+  }
+
+  if (!fs.existsSync(tmpPath) || fs.statSync(tmpPath).size < 32) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      /* ignore */
+    }
+    throw new Error("Source audio mux failed: empty output.");
+  }
+
+  fs.copyFileSync(tmpPath, videoPath);
+  try {
+    fs.unlinkSync(tmpPath);
+  } catch {
+    /* ignore */
+  }
+  return { muxed: true };
+}
+
 module.exports = {
   transcodeToDeliveryMp4,
+  muxSourceAudioOntoVideo,
 };

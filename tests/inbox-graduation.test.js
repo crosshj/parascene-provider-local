@@ -382,6 +382,20 @@ describe("inbox graduation builders", () => {
     expect(a2v["5014:5506"].inputs.value).toBe(true);
     assertNoCloudNodes(a2v);
 
+    const icSized = Ltx25Ic({
+      prompt: "follow the path",
+      inputVideoFilename: "drive.mp4",
+      inputImageFilename: "hero.png",
+      durationSeconds: 5,
+      width: 768,
+      height: 1344,
+    });
+    expect(icSized["9002:3059"].inputs.width).toBe(768);
+    expect(icSized["9002:3059"].inputs.height).toBe(1344);
+    expect(icSized["5548:5026"].inputs.resize_type).toBe("scale dimensions");
+    expect(icSized["5548:5026"].inputs["resize_type.width"]).toBe(768);
+    expect(icSized["5548:5026"].inputs["resize_type.height"]).toBe(1344);
+
     const ic = Ltx25Ic({
       prompt: "follow the path",
       inputVideoFilename: "drive.mp4",
@@ -392,6 +406,8 @@ describe("inbox graduation builders", () => {
     expect(ic["5001"].inputs.file).toBe("drive.mp4");
     expect(ic["2004"].inputs.image).toBe("hero.png");
     expect(ic["9002:3059"].inputs.length).toBe(121);
+    expect(ic["5516:4984"].inputs.sigmas).toMatch(/^1\.0,/);
+    expect(ic["5548:5026"].inputs.resize_type).toBe("scale shorter dimension");
     expect(ic["9002:5012"].class_type).toBe("LTXVAddGuide");
     expect(ic["5004:5606"].class_type).toBe("LoraLoaderModelOnly");
     expect(ic["5004:5607"].class_type).toBe("GetICLoRAParameters");
@@ -742,6 +758,7 @@ describe("inbox graduation comfy-args", () => {
     expect(v2v.payload.managedWorkflowId).toBe("video2video-ltx2_5_ic_lora");
     expect(v2v.payload.inputVideoFilename).toBe("prep_1_abcd.mp4");
     expect(v2v.payload.inputImageFilename).toBe("input_1_abc.png");
+    expect(v2v.payload.sourceAudioFilename).toBeUndefined();
 
     const r2v = await buildComfyArgs(
       {

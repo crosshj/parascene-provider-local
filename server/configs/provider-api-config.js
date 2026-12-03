@@ -429,6 +429,13 @@ const BASE_PROVIDER_CAPABILITIES = {
           default: 5,
           description: "Output video length in seconds (default 5).",
         },
+        input_audio_urls: {
+          label: "Input Audio",
+          type: "audio_url_array",
+          required: false,
+          description:
+            "Optional. Wan copies this onto the video when it is provided. Other models keep their own soundtrack.",
+        },
         seed: {
           label: "Seed",
           type: "number",
@@ -520,6 +527,13 @@ const BASE_PROVIDER_CAPABILITIES = {
           step: 0.5,
           default: 5,
           description: "Output video length in seconds (default 5).",
+        },
+        input_audio_urls: {
+          label: "Input Audio",
+          type: "audio_url_array",
+          required: false,
+          description:
+            "Optional. Wan copies this onto the video when it is provided. Other models keep their own soundtrack.",
         },
         seed: {
           label: "Seed",
@@ -707,6 +721,13 @@ const BASE_PROVIDER_CAPABILITIES = {
           default: 5,
           description:
             "Clip length in seconds from the source window (default 5). Clamped to 1–30.",
+        },
+        input_audio_urls: {
+          label: "Input Audio",
+          type: "audio_url_array",
+          required: false,
+          description:
+            "Optional. Wan uses this instead of the driving clip's audio. If omitted, Wan uses the driving clip's audio when it has any.",
         },
         start_offset_seconds: {
           label: "Start offset (seconds)",

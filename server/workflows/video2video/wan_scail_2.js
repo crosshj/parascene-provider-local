@@ -10,10 +10,27 @@ const WORKFLOW_TEMPLATE = JSON.parse(
 const UNET_IDS = ["213:154", "262:223"];
 const POSITIVE_IDS = ["213:3", "262:258"];
 const NEGATIVE_IDS = ["213:4", "262:257"];
+const WIDTH_IDS = ["213:178", "262:236"];
+const HEIGHT_IDS = ["213:179", "262:237"];
 
 function toPositiveInt(value, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
+
+function snapTo32(value) {
+  const n = toPositiveInt(value, 0);
+  if (n <= 0) return null;
+  return Math.max(32, Math.floor(n / 32) * 32);
+}
+
+function writePrimitive(workflow, ids, value) {
+  if (value == null) return;
+  for (const id of ids) {
+    if (workflow[id]?.inputs && "value" in workflow[id].inputs) {
+      workflow[id].inputs.value = value;
+    }
+  }
 }
 
 function cloneBaseWorkflow() {
@@ -24,8 +41,8 @@ function cloneBaseWorkflow() {
  * Wan SCAIL2 character replacement (reference image + driving video).
  * Overrides: prompt, negativePrompt, seed, inputVideoFilename,
  * inputImageFilename, diffusionModelComfyName, width, height.
- * Duration is applied in prepareControlVideo (FFmpeg window); this graph
- * follows the trimmed driving clip rather than a latent length primitive.
+ * Duration is applied in prepareControlVideo (FFmpeg window). This graph
+ * stitches 81-frame segments of that clip; both segments use these dims.
  */
 function WanScail2Workflow(overrides = {}) {
   const workflow = cloneBaseWorkflow();
@@ -61,6 +78,9 @@ function WanScail2Workflow(overrides = {}) {
       }
     }
   }
+
+  writePrimitive(workflow, WIDTH_IDS, snapTo32(overrides.width));
+  writePrimitive(workflow, HEIGHT_IDS, snapTo32(overrides.height));
 
   const dn = overrides.diffusionModelComfyName;
   if (dn && typeof dn === "string") {

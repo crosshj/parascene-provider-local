@@ -34,6 +34,10 @@ jest.mock("../server/generator/video-input.js", () => ({
   downloadVideoToComfyInput: jest.fn(),
 }));
 
+jest.mock("../server/generator/audio-input.js", () => ({
+  downloadAudioToComfyInput: jest.fn(),
+}));
+
 jest.mock("../server/lib/video-prepare.js", () => {
   const actual = jest.requireActual("../server/lib/video-prepare.js");
   return {
@@ -49,6 +53,9 @@ const {
   downloadVideoToComfyInput,
 } = require("../server/generator/video-input.js");
 const { prepareControlVideo } = require("../server/lib/video-prepare.js");
+const {
+  downloadAudioToComfyInput,
+} = require("../server/generator/audio-input.js");
 const { buildComfyArgs } = require("../server/lib/comfy-args.js");
 const BerniniRImage = require("../server/workflows/image2image/bernini_r.js");
 const BerniniRVideo = require("../server/workflows/video2video/bernini_r.js");
@@ -109,6 +116,8 @@ describe("Bernini + SCAIL builders", () => {
       inputVideoFilename: "drive.mp4",
       inputImageFilename: "ref.png",
       seed: 11,
+      width: 544,
+      height: 960,
       diffusionModelComfyName: "wan2.1_14B_SCAIL_2_fp16.safetensors",
     });
     expect(wf["155"].inputs.file).toBe("drive.mp4");
@@ -122,6 +131,10 @@ describe("Bernini + SCAIL builders", () => {
       "wan2.1_14B_SCAIL_2_fp16.safetensors",
     );
     expect(wf["213:19"].inputs.noise_seed).toBe(11);
+    expect(wf["213:178"].inputs.value).toBe(544);
+    expect(wf["213:179"].inputs.value).toBe(960);
+    expect(wf["262:236"].inputs.value).toBe(544);
+    expect(wf["262:237"].inputs.value).toBe(960);
     expect(wf["271"].class_type).toBe("SaveVideo");
   });
 });
@@ -201,6 +214,21 @@ describe("Bernini + SCAIL comfy-args", () => {
       "wan2.1_14B_SCAIL_2_int8_convrot.safetensors",
     );
     expect(payload.inputImageFilename).toBe("image_x.png");
+    expect(payload.sourceAudioFilename).toBe("prep_x.mp4");
+
+    downloadAudioToComfyInput.mockResolvedValue(["voice.mp3"]);
+    const withAudio = await buildComfyArgs(
+      {
+        prompt: "replace",
+        model: "wan_scail",
+        method: "video2video",
+        input_video_urls: [VIDEO_URL],
+        input_images: [IMAGE_URL],
+        input_audio_urls: ["http://example.com/voice.mp3"],
+      },
+      OUTPUT_DIR,
+    );
+    expect(withAudio.payload.sourceAudioFilename).toBe("voice.mp3");
   });
 
   it("wan_scail_fp16 shares builder with fp16 unet", async () => {

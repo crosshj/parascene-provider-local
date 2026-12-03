@@ -216,10 +216,17 @@ function parseOutputVideo(historyData, promptId) {
     throw new Error("Comfy history response missing outputs.");
   }
 
+  // LoadVideo previews the driving file (type "input") before any SaveVideo.
+  // Graphs like SCAIL also save a short first segment, then the full stitch.
+  // Keep output-folder files, and take the last one.
+  const refs = [];
   for (const value of Object.values(root.outputs)) {
     const ref = tryParseVideoRef(value);
-    if (ref) return ref;
+    if (ref && ref.type !== "input") refs.push(ref);
   }
+  const saved = refs.filter((ref) => ref.type === "output");
+  const pool = saved.length > 0 ? saved : refs;
+  if (pool.length > 0) return pool[pool.length - 1];
 
   throw new Error("Comfy history does not contain generated videos.");
 }
@@ -555,6 +562,15 @@ async function _runComfyGenerationOnce(input, outDir, started, opts = {}) {
       const deliveryName = fileName.replace(/\.[^.]+$/, ".mp4");
       const deliveryPath = path.join(outDir, deliveryName);
       await transcodeToDeliveryMp4(tmpRaw, deliveryPath);
+      if (input.sourceAudioFilename) {
+        const { muxSourceAudioOntoVideo } = require("../lib/video-delivery.js");
+        const { getComfyInputDir } = require("../lib/comfy-paths.js");
+        const sourcePath = path.join(
+          getComfyInputDir(),
+          path.basename(String(input.sourceAudioFilename)),
+        );
+        await muxSourceAudioOntoVideo(deliveryPath, sourcePath);
+      }
       return {
         ok: true,
         file_name: deliveryName,
@@ -661,4 +677,6 @@ module.exports = {
   isComfyGoneError,
   parseOutputAudio,
   tryParseAudioRef,
+  parseOutputVideo,
+  tryParseVideoRef,
 };

@@ -66,6 +66,29 @@ function normalizeInputAudioUrls(body) {
   return normalizeUrlArray(body.input_audio_urls);
 }
 
+/** Wan (and Bernini, which is a Wan edit model) does not synthesize audio. */
+function copiesGivenAudio(family) {
+  const name = String(family || "");
+  return name.startsWith("wan") || name.startsWith("bernini");
+}
+
+async function firstGivenAudioFilename(body) {
+  const urls = normalizeInputAudioUrls(body);
+  if (!urls.length) return null;
+  const files = await downloadAudioToComfyInput(urls);
+  const name = Array.isArray(files) ? files[0] : null;
+  if (!name) throw new Error("Failed to prepare input audio.");
+  return name;
+}
+
+async function attachGivenAudio(payload, body, drivingFilename) {
+  if (!copiesGivenAudio(payload?.family)) return payload;
+  const explicit = await firstGivenAudioFilename(body);
+  const source = explicit || drivingFilename || null;
+  if (source) payload.sourceAudioFilename = source;
+  return payload;
+}
+
 function normalizeInputVideoUrls(body) {
   return normalizeUrlArray(body.input_video_urls);
 }
@@ -162,6 +185,7 @@ async function buildComfyArgs(body, outputDir) {
     if (durationSeconds !== undefined) {
       payload.durationSeconds = durationSeconds;
     }
+    await attachGivenAudio(payload, body, null);
 
     return { payload, entry, method };
   }
@@ -410,6 +434,7 @@ async function buildComfyArgs(body, outputDir) {
     if (durationSeconds !== undefined) {
       payload.durationSeconds = durationSeconds;
     }
+    await attachGivenAudio(payload, body, null);
 
     return { payload, entry, method };
   }
@@ -576,6 +601,7 @@ async function buildComfyArgs(body, outputDir) {
       durationSeconds: prepared.effectiveDurationSeconds,
       expectVideo: true,
     };
+    await attachGivenAudio(payload, body, prepared.filename);
 
     if (preset.requiresReferenceImage) {
       const inputImages = normalizeInputImages(body);

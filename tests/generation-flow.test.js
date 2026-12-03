@@ -333,6 +333,43 @@ describe("generation flow — correct args reach runComfyGeneration", () => {
         OUTPUT_DIR,
       );
       expect(payload.durationSeconds).toBe(5);
+      expect(payload.sourceAudioFilename).toBeUndefined();
+    });
+
+    it("wan video copies given audio and leaves other models alone", async () => {
+      const wanI2v = await buildComfyArgs(
+        {
+          prompt: "camera pan",
+          model: "wan_i2v",
+          method: "image2video",
+          input_images: [IMAGE_URL],
+          input_audio_urls: [AUDIO_URL],
+        },
+        OUTPUT_DIR,
+      );
+      expect(wanI2v.payload.sourceAudioFilename).toBe(FAKE_AUDIO_FILENAME);
+
+      const wanT2v = await buildComfyArgs(
+        {
+          prompt: "camera pan",
+          model: "wan_t2v",
+          method: "text2video",
+          input_audio_urls: [AUDIO_URL],
+        },
+        OUTPUT_DIR,
+      );
+      expect(wanT2v.payload.sourceAudioFilename).toBe(FAKE_AUDIO_FILENAME);
+
+      const ltx = await buildComfyArgs(
+        {
+          prompt: "camera pan",
+          model: "ltx_t2v",
+          method: "text2video",
+          input_audio_urls: [AUDIO_URL],
+        },
+        OUTPUT_DIR,
+      );
+      expect(ltx.payload.sourceAudioFilename).toBeUndefined();
     });
 
     it("image2video: two images auto-route LTX to flf2v workflow", async () => {

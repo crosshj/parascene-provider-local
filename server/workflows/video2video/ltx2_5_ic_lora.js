@@ -61,6 +61,26 @@ function Ltx25IcLoraWorkflow(overrides = {}) {
     );
   }
 
+  // Guide frames have to match the latent. The template's shorter-side
+  // resize does not, once width/height are baked onto EmptyLTXVLatentVideo.
+  const frameResize = workflow["5548:5026"]?.inputs;
+  if (
+    frameResize &&
+    overrides.width !== undefined &&
+    overrides.height !== undefined
+  ) {
+    const width = toPositiveInt(overrides.width, 0);
+    const height = toPositiveInt(overrides.height, 0);
+    if (width > 0 && height > 0) {
+      delete frameResize["resize_type.shorter_size"];
+      delete frameResize["resize_type.longer_size"];
+      frameResize.resize_type = "scale dimensions";
+      frameResize["resize_type.width"] = width;
+      frameResize["resize_type.height"] = height;
+      frameResize["resize_type.crop"] = "center";
+    }
+  }
+
   applyLtxDuration(workflow, overrides, {
     lengthTargets: [{ id: "9002:3059", field: "length" }],
     fallbackFps: 24,
