@@ -314,7 +314,9 @@ function _spawnComfy() {
     ],
     {
       cwd: COMFY_ROOT,
-      env: process.env,
+      // stderr is a pipe. tqdm's carriage-return refresh raises
+      // OSError [Errno 22] on Windows and aborts SamplerCustom.
+      env: { ...process.env, TQDM_DISABLE: "1", PYTHONIOENCODING: "utf-8" },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
