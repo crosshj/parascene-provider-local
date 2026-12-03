@@ -410,6 +410,15 @@ describe("inbox graduation builders", () => {
     expect(ic["5548:5026"].inputs.resize_type).toBe("scale shorter dimension");
     expect(ic["9002:5012"].class_type).toBe("LTXVAddGuide");
     expect(ic["5004:5606"].class_type).toBe("LoraLoaderModelOnly");
+    expect(ic["5004:5606"].inputs.lora_name).toBe(
+      "ltx-2.3-22b-ic-lora-deblur-0.9.safetensors",
+    );
+    expect(ic["5004:5602"].inputs.weight_dtype).toBe("default");
+    expect(ic["5004:5604"].inputs.type).toBe("ltxv");
+    expect(ic["5004:5605"].inputs.type).toBe("ltxv");
+    expect(ic["5014:5546"].inputs.max_length).toBe(600);
+    expect(ic["9002:3059"].inputs.batch_size).toBe(1);
+    expect(ic["9002:3159"].inputs.strength).toBe(0.7);
     expect(ic["5004:5607"].class_type).toBe("GetICLoRAParameters");
     expect(ic["9002:4528"].inputs.audio_latent).toEqual(["9002:9007", 0]);
     const icBlob = JSON.stringify(ic);
