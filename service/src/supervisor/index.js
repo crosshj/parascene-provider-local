@@ -10,6 +10,7 @@ const { getServiceRoot, loadConfig } = require("../config");
 const { createLogger } = require("../utils/logger");
 const { healthzHandler } = require("../api/healthz");
 const { createStatusHandler } = require("../api/status");
+const { createLogsHandler } = require("../api/logs");
 const { createGitHubWebhookHandler } = require("../api/githubWebhook");
 const { UpdateQueue } = require("../updater/updateQueue");
 const { proxyRequest, isServiceRoute } = require("./proxy");
@@ -412,6 +413,7 @@ function main() {
   startGpuPollLoop();
 
   const statusHandler = createStatusHandler(getStatusState);
+  const logsHandler = createLogsHandler({ servicePath: log.path });
   const githubWebhookHandler = createGitHubWebhookHandler({
     config,
     log,
@@ -427,6 +429,9 @@ function main() {
       }
       if (req.method === "GET" && urlPath === "/status") {
         return statusHandler(req, res);
+      }
+      if (req.method === "GET" && urlPath === "/logs") {
+        return logsHandler(req, res);
       }
       if (req.method === "POST" && urlPath === "/webhooks/github") {
         githubWebhookHandler(req, res).catch((err) => {

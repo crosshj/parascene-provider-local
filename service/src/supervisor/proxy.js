@@ -56,13 +56,14 @@ function proxyRequest(req, res, target, log) {
 
 /**
  * Returns true if the path should be handled by the orchestrator itself
- * (health, status, webhooks). Everything else is proxied to the Node app.
+ * (health, status, logs, webhooks). Everything else is proxied to the Node app.
  */
 function isServiceRoute(urlPath) {
   const p = urlPath || "/";
   return (
     p === "/healthz" ||
     p === "/status" ||
+    p === "/logs" ||
     p === "/webhooks/github"
   );
 }
