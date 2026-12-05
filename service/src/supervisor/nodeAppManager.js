@@ -468,6 +468,10 @@ function startNodeApp({ releaseRoot, port, dataRoot, log, skipOrphanCleanup = fa
     if (log) log.error("nodeapp.error", { error: err.message });
   });
 
+  child.on("exit", (code, signal) => {
+    if (log) log.warn("nodeapp.exit", { pid: child.pid, port, code, signal });
+  });
+
   return child;
 }
 

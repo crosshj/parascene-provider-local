@@ -39,6 +39,13 @@ const GPU_POLL_INTERVAL_MS = Number.parseInt(
   process.env.GPU_PROBE_INTERVAL_MS || "30000",
   10,
 );
+// One failed nvidia-smi is common under heavy GPU load; a rollout with no
+// drain kills every in-flight request, so only act on a sustained failure.
+const GPU_DEGRADED_RESTART_THRESHOLD = Math.max(
+  1,
+  Number.parseInt(process.env.GPU_DEGRADED_RESTART_THRESHOLD || "3", 10) || 3,
+);
+let gpuDegradedStreak = 0;
 let updateQueue;
 let restartRequested = false;
 let activeNodeTarget = null;
@@ -152,16 +159,32 @@ function pollGpuAndEscalate() {
       log.warn("gpu.state.write_failed", { error: err.message });
     }
     if (gpu.status !== "degraded") {
+      if (gpuDegradedStreak > 0) {
+        log.info("gpu.probe.recovered", { previousStreak: gpuDegradedStreak });
+      }
+      gpuDegradedStreak = 0;
       return;
     }
+    gpuDegradedStreak += 1;
+    if (gpuDegradedStreak < GPU_DEGRADED_RESTART_THRESHOLD) {
+      log.warn("gpu.probe.degraded", {
+        streak: gpuDegradedStreak,
+        threshold: GPU_DEGRADED_RESTART_THRESHOLD,
+        gpuLastError: gpu.lastError,
+      });
+      return;
+    }
+    gpuDegradedStreak = 0;
     log.warn("gpu.probe.escalate.nodeapp.restart", {
       gpuStatus: gpu.status,
       gpuLastError: gpu.lastError,
+      threshold: GPU_DEGRADED_RESTART_THRESHOLD,
     });
     // Recovery from a degraded GPU must not wait on the engine it is
     // recovering — a hung prompt would block the drain for its full timeout.
     performNodeRollout(resolveReleaseRoot(config.dataRoot), {
       drainTimeoutMs: 0,
+      reason: "gpu_degraded",
     }).catch((err) => {
       log.error("gpu.probe.escalate.nodeapp.failed", { error: err.message });
     });
@@ -234,6 +257,33 @@ function main() {
         : nodeAppActivePort);
     const releaseRoot = releaseDir || resolveReleaseRoot(config.dataRoot);
     const dataRoot = config.dataRoot || serviceRoot;
+
+    const reason = rolloutOpts.reason || "deploy";
+    let inFlight = null;
+    if (activeNodeTarget) {
+      try {
+        const health = await getHealthJson(
+          activeNodeTarget.host,
+          activeNodeTarget.port,
+          3000,
+        );
+        inFlight = {
+          runningJobs: health?.jobs?.runningCount ?? null,
+          comfyRunning: health?.comfy?.queue?.queue_running?.length ?? null,
+          comfyPending: health?.comfy?.queue?.queue_pending?.length ?? null,
+        };
+      } catch (err) {
+        inFlight = { healthError: err.message };
+      }
+    }
+    log.warn("orchestrator.rollout.start", {
+      reason,
+      drainTimeoutMs: rolloutOpts.drainTimeoutMs,
+      fromPort: activeNodeTarget?.port,
+      toPort: stagingPort,
+      releaseDir: releaseRoot,
+      inFlight,
+    });
 
     // Stop taking the next GPU job, then wait for the one already in Comfy.
     writeSchedulerHold(dataRoot, log);
@@ -316,6 +366,7 @@ function main() {
         activeNodePort: stagingPort,
       });
       log.info("orchestrator.nodeapp.rolled", {
+        reason,
         port: stagingPort,
         releaseDir: releaseRoot,
         previousWorkerPid: previousWorkerPid ?? undefined,
@@ -402,7 +453,7 @@ function main() {
       return;
     }
 
-    proxyRequest(req, res, activeNodeTarget);
+    proxyRequest(req, res, activeNodeTarget, log);
   });
 
   server.listen(config.port, () => {

@@ -118,9 +118,41 @@ function writeStagedBuffer(buffer, { kind, ext, prefix = "datauri" }) {
   };
 }
 
+function urlHost(url) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "unknown-host";
+  }
+}
+
 async function fetchToBuffer(url, maxBytes) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch media: ${url}`);
+  const startedAt = Date.now();
+  let res;
+  try {
+    res = await fetch(url);
+  } catch (err) {
+    const cause = err?.cause;
+    const code = cause?.code || cause?.name || err?.name || "FETCH_ERROR";
+    const ms = Date.now() - startedAt;
+    console.warn("[media] fetch threw", {
+      host: urlHost(url),
+      code,
+      ms,
+      message: cause?.message || err?.message,
+    });
+    throw new Error(
+      `Failed to fetch media from ${urlHost(url)}: ${code} after ${ms}ms`,
+    );
+  }
+  if (!res.ok) {
+    console.warn("[media] fetch non-2xx", {
+      host: urlHost(url),
+      status: res.status,
+      cfRay: res.headers.get("cf-ray") || undefined,
+    });
+    throw new Error(`Failed to fetch media (HTTP ${res.status}): ${url}`);
+  }
   const arrayBuffer = await res.arrayBuffer();
   if (arrayBuffer.byteLength > maxBytes) {
     throw new Error(
