@@ -1,6 +1,7 @@
 "use strict";
 
 const path = require("path");
+const { applyModelLoraStack } = require("../_lora-stack.js");
 const fs = require("fs");
 const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "pony-checkpoint.json"), "utf8"),
@@ -58,6 +59,7 @@ function PonyWorkflow(overrides = {}) {
       workflow["27"].inputs.height,
     );
   }
+  applyModelLoraStack(workflow, overrides.loras);
   return workflow;
 }
 

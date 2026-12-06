@@ -1,6 +1,7 @@
 "use strict";
 
 const path = require("path");
+const { applyModelLoraStack } = require("../_lora-stack.js");
 const fs = require("fs");
 const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "sdxl-checkpoint.json"), "utf8"),
@@ -58,26 +59,8 @@ function SdxlWorkflow(overrides = {}) {
       workflow["27"].inputs.height,
     );
   }
-  applyLoraStack(workflow, overrides.loras);
+  applyModelLoraStack(workflow, overrides.loras);
   return workflow;
-}
-
-function applyLoraStack(workflow, loras) {
-  if (!Array.isArray(loras) || loras.length === 0) return;
-  // Strength is model strength. CLIP stays on the checkpoint until a catalog
-  // entry explicitly asks for text-encoder strength.
-  const rows = {};
-  loras.forEach((lora, index) => {
-    rows[`loras.${index}.lora_name`] = lora.file;
-    rows[`loras.${index}.strength`] = lora.strength;
-    rows[`loras.${index}.enabled`] = true;
-  });
-  workflow["40"] = {
-    class_type: "LoadLoraModel",
-    inputs: { model: ["30", 0], ...rows },
-    _meta: { title: "Load LoRA (Model)" },
-  };
-  workflow["31"].inputs.model = ["40", 0];
 }
 
 module.exports = SdxlWorkflow;

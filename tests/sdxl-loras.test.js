@@ -46,6 +46,7 @@ describe("SDXL LoRA catalog", () => {
       expect(lora.file).toBeUndefined();
       expect(lora.supports).toEqual([
         { method: "text2image", family: "sdxl" },
+        { method: "text2image", family: "pony" },
       ]);
       expect(Array.isArray(lora.trigger_words)).toBe(true);
       expect(typeof lora.default_strength).toBe("number");
@@ -86,6 +87,18 @@ describe("SDXL LoRA catalog", () => {
     expect(
       resolveLoraStack(request, { method: "text2image", family: "flux" }),
     ).toEqual([]);
+    expect(
+      resolveLoraStack(request, { method: "image2image", family: "pony" }),
+    ).toEqual([]);
+    expect(
+      resolveLoraStack(request, { method: "text2image", family: "pony" }),
+    ).toEqual([
+      {
+        id: "detail_tweaker_xl",
+        file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
+        strength: 1.5,
+      },
+    ]);
   });
 });
 
@@ -172,5 +185,58 @@ describe("SDXL text-to-image LoRA stack", () => {
       "/tmp",
     );
     expect(ignored.payload.loras).toBeUndefined();
+  });
+});
+
+describe("Pony text-to-image LoRA stack", () => {
+  const PONY = {
+    modelId: "checkpoints/pony/cyberrealisticPony_v130.safetensors",
+    file: "cyberrealisticPony_v130.safetensors",
+    family: "pony",
+    managedWorkflowId: "text2image-pony-checkpoint",
+    comfyCheckpointGroup: "pony",
+  };
+
+  it("applies the stack to the model and leaves clip skip in place", () => {
+    const workflow = buildWorkflowByFamily({
+      managedWorkflowId: "text2image-pony-checkpoint",
+      prompt: "a cat",
+      modelFile: PONY.file,
+      comfyCheckpointGroup: "pony",
+      loras: [
+        {
+          id: "detail_tweaker_xl",
+          file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
+          strength: 1.5,
+        },
+      ],
+    });
+    expect(workflow["40"].class_type).toBe("LoadLoraModel");
+    expect(workflow["41"]).toBeUndefined();
+    expect(workflow["31"].inputs.model).toEqual(["40", 0]);
+    expect(workflow["47"].inputs.clip).toEqual(["30", 1]);
+    expect(workflow["6"].inputs.clip).toEqual(["47", 0]);
+    expect(workflow["33"].inputs.clip).toEqual(["47", 0]);
+    expect(workflow["40"].inputs["loras.0.strength"]).toBe(1.5);
+  });
+
+  it("passes a pony stack through buildComfyArgs", async () => {
+    resolveModel.mockReturnValue(PONY);
+    const result = await buildComfyArgs(
+      {
+        prompt: "a cat",
+        model: PONY.modelId,
+        method: "text2image",
+        loras: [{ id: "hand_detail_xl", strength: 0.8 }],
+      },
+      "/tmp",
+    );
+    expect(result.payload.loras).toEqual([
+      {
+        id: "hand_detail_xl",
+        file: "_community\\sdxl\\hand_detail_xl.safetensors",
+        strength: 0.8,
+      },
+    ]);
   });
 });

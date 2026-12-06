@@ -8,7 +8,13 @@
  * `supports` is the methods and model families that may apply the LoRA.
  * A request for anything else drops the LoRA and still runs.
  * `defaultStrength` is model strength. CLIP is left untouched.
+ * Pony is included because those checkpoints are SDXL.
  */
+const TEXT2IMAGE_SUPPORTS = [
+  { method: "text2image", family: "sdxl" },
+  { method: "text2image", family: "pony" },
+];
+
 const LORA_CATALOG = [
   {
     id: "detail_tweaker_xl",
@@ -16,7 +22,7 @@ const LORA_CATALOG = [
     file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
     defaultStrength: 1.5,
     triggerWords: [],
-    supports: [{ method: "text2image", family: "sdxl" }],
+    supports: TEXT2IMAGE_SUPPORTS,
   },
   {
     id: "xl_more_art_full",
@@ -24,7 +30,7 @@ const LORA_CATALOG = [
     file: "_community\\sdxl\\xl_more_art_full_v1.safetensors",
     defaultStrength: 0.8,
     triggerWords: ["Aerial"],
-    supports: [{ method: "text2image", family: "sdxl" }],
+    supports: TEXT2IMAGE_SUPPORTS,
   },
   {
     id: "super_eye_detailer_xl",
@@ -38,7 +44,7 @@ const LORA_CATALOG = [
       "perfect skin texture",
       "freckles",
     ],
-    supports: [{ method: "text2image", family: "sdxl" }],
+    supports: TEXT2IMAGE_SUPPORTS,
   },
   {
     id: "realistic_skin_texture_xl",
@@ -51,7 +57,7 @@ const LORA_CATALOG = [
       "detailed skin",
       "realistic skin",
     ],
-    supports: [{ method: "text2image", family: "sdxl" }],
+    supports: TEXT2IMAGE_SUPPORTS,
   },
   {
     id: "hand_detail_xl",
@@ -59,7 +65,7 @@ const LORA_CATALOG = [
     file: "_community\\sdxl\\hand_detail_xl.safetensors",
     defaultStrength: 0.8,
     triggerWords: ["hand"],
-    supports: [{ method: "text2image", family: "sdxl" }],
+    supports: TEXT2IMAGE_SUPPORTS,
   },
 ];
 
