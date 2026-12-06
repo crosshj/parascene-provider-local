@@ -2,6 +2,7 @@
 // Centralized argument builder for Comfy jobs (text2image, image2image, etc.)
 
 const { sanitizePromptText } = require("../handlers/generate.js");
+const { resolveLoraStack } = require("../configs/lora-catalog.js");
 const { resolveModel } = require("../lib/model-registry.js");
 const {
   downloadImagesToComfyInput,
@@ -737,6 +738,10 @@ async function buildComfyArgs(body, outputDir) {
 
   const defaults = getEntryDefaults(entry);
   const { width, height } = resolveGenerationDimensions(body, defaults);
+  const loras = resolveLoraStack(body.loras, {
+    method,
+    family: entry.family,
+  });
 
   return {
     payload: {
@@ -756,6 +761,7 @@ async function buildComfyArgs(body, outputDir) {
       steps: body.steps,
       cfg: body.cfg,
       denoise: body.denoise,
+      ...(loras.length ? { loras } : {}),
     },
     entry,
     method,

@@ -39,6 +39,11 @@ function showAppRoot() {
   if (appRoot) appRoot.hidden = false;
 }
 
+function promptHasPhrase(prompt, phrase) {
+  const escaped = String(phrase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|\\W)${escaped}(?:$|\\W)`, "i").test(prompt);
+}
+
 async function apiFetch(path, options = {}) {
   const creds = getStoredCredentials();
   const init = { ...options };
@@ -165,6 +170,11 @@ function initApp() {
   const startOffsetField = document.getElementById("start-offset-field");
   const startOffsetInput = document.getElementById("start_offset_seconds");
   const seedField = document.getElementById("seed-field");
+  const lorasField = document.getElementById("loras-field");
+  const lorasStackEl = document.getElementById("loras-stack");
+  let loraCatalog = [];
+  /** @type {Record<string, {on: boolean, strength: string}>} */
+  let loraState = {};
   const showHiddenFieldsInput = document.getElementById("show-hidden-fields");
   const SHOW_HIDDEN_FIELDS_KEY = "local-image-generator.showHiddenFields.v1";
   const uploadLibraryEl = document.getElementById("upload-library");
@@ -1400,6 +1410,7 @@ function initApp() {
       start_offset_seconds: startOffsetInput
         ? startOffsetInput.value
         : undefined,
+      lora_state: loraState,
       perMethodModel,
     };
   }
@@ -1545,6 +1556,15 @@ function initApp() {
       if (Array.isArray(data?.capability_matrix)) {
         capabilityMatrix = data.capability_matrix;
       }
+      loraCatalog = Array.isArray(data.loras) ? data.loras : [];
+      if (
+        savedValues &&
+        savedValues.lora_state &&
+        typeof savedValues.lora_state === "object"
+      ) {
+        loraState = { ...savedValues.lora_state };
+      }
+
       const methods = data && data.methods;
 
       if (
@@ -1887,6 +1907,7 @@ function initApp() {
         rebuildSeedForMethod(methodId);
         saveFormValues();
         updateFamilyBadge();
+        renderLoraStack();
         updateFieldVisibility();
       });
 
@@ -1901,15 +1922,130 @@ function initApp() {
         );
         saveFormValues();
         updateFamilyBadge();
+        renderLoraStack();
         updateFieldVisibility();
       });
 
       updateFamilyBadge();
+      renderLoraStack();
       saveFormValues();
     } catch (err) {
       modelSel.innerHTML = '<option value="">Failed to load models</option>';
       setStatusMessage("Error loading capabilities: " + err.message, true);
     }
+  }
+
+  function selectedFamily() {
+    const opt = modelSel.options[modelSel.selectedIndex];
+    const label = opt ? opt.textContent : "";
+    return label.includes(":") ? label.split(":")[0].trim() : "";
+  }
+
+  function applicableLoras() {
+    const method = methodSel ? methodSel.value : "";
+    const family = selectedFamily();
+    return loraCatalog.filter((lora) =>
+      (lora.supports || []).some(
+        (item) => item.method === method && item.family === family,
+      ),
+    );
+  }
+
+  function renderLoraStack() {
+    if (!lorasField || !lorasStackEl) return;
+    const rows = applicableLoras();
+    if (!rows.length) {
+      lorasField.style.display = "none";
+      lorasStackEl.innerHTML = "";
+      return;
+    }
+    lorasField.style.display = "";
+    lorasStackEl.innerHTML = "";
+    for (const lora of rows) {
+      const state = loraState[lora.id] || {
+        on: false,
+        strength:
+          lora.default_strength != null ? String(lora.default_strength) : "1",
+      };
+      const row = document.createElement("div");
+      row.className = "lora-row";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = Boolean(state.on);
+      check.setAttribute("aria-label", lora.label || lora.id);
+
+      const text = document.createElement("div");
+      text.className = "lora-row-text";
+      const name = document.createElement("div");
+      name.textContent = lora.label || lora.id;
+      text.appendChild(name);
+
+      const triggers = Array.isArray(lora.trigger_words)
+        ? lora.trigger_words.filter(Boolean)
+        : [];
+      if (triggers.length) {
+        const hintRow = document.createElement("div");
+        hintRow.className = "lora-triggers";
+        const hint = document.createElement("small");
+        hint.className = "field-hint";
+        hint.textContent = triggers.join(", ");
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn-secondary";
+        addBtn.textContent = "Add triggers";
+        addBtn.addEventListener("click", () => {
+          const prompt = form.prompt.value;
+          const missing = triggers.filter(
+            (word) => !promptHasPhrase(prompt, word),
+          );
+          if (!missing.length) return;
+          const extra = missing.join(", ");
+          form.prompt.value = prompt.trim() ? `${prompt.trim()}, ${extra}` : extra;
+          saveFormValues();
+        });
+        hintRow.appendChild(hint);
+        hintRow.appendChild(addBtn);
+        text.appendChild(hintRow);
+      }
+
+      const strength = document.createElement("input");
+      strength.type = "number";
+      strength.step = "0.1";
+      strength.value = state.strength;
+      strength.setAttribute("aria-label", `${lora.label || lora.id} strength`);
+
+      const remember = () => {
+        loraState[lora.id] = {
+          on: check.checked,
+          strength: strength.value,
+        };
+        saveFormValues();
+      };
+      check.addEventListener("change", remember);
+      strength.addEventListener("input", remember);
+
+      row.appendChild(check);
+      row.appendChild(text);
+      row.appendChild(strength);
+      lorasStackEl.appendChild(row);
+    }
+  }
+
+  function enabledLoraPayload() {
+    const out = [];
+    for (const lora of applicableLoras()) {
+      const state = loraState[lora.id];
+      if (!state?.on) continue;
+      const strength = Number(state.strength);
+      out.push({
+        id: lora.id,
+        strength: Number.isFinite(strength)
+          ? strength
+          : Number(lora.default_strength),
+      });
+    }
+    return out;
   }
 
   function updateFamilyBadge() {
@@ -1962,6 +2098,9 @@ function initApp() {
         body.denoise = Number(denoiseVal);
       }
     }
+
+    const loras = enabledLoraPayload();
+    if (loras.length) body.loras = loras;
 
     const images = getFilledMedia("image");
     const videos = getFilledMedia("video");

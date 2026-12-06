@@ -1,0 +1,176 @@
+"use strict";
+
+jest.mock("../server/lib/model-registry.js", () => ({
+  resolveModel: jest.fn(),
+}));
+
+const { resolveModel } = require("../server/lib/model-registry.js");
+const { buildComfyArgs } = require("../server/lib/comfy-args.js");
+const { buildWorkflowByFamily } = require("../server/workflows/_index.js");
+const {
+  listPublicLoras,
+  resolveLoraStack,
+} = require("../server/configs/lora-catalog.js");
+const {
+  BASE_PROVIDER_CAPABILITIES,
+} = require("../server/configs/provider-api-config.js");
+
+const SDXL = {
+  modelId: "checkpoints/xl/sd_xl_base_1.0.safetensors",
+  file: "sd_xl_base_1.0.safetensors",
+  family: "sdxl",
+  managedWorkflowId: "text2image-sdxl-checkpoint",
+  comfyCheckpointGroup: "xl",
+};
+
+const FLUX = {
+  ...SDXL,
+  modelId: "checkpoints/flux/fake.safetensors",
+  file: "fake.safetensors",
+  family: "flux",
+  managedWorkflowId: "text2image-flux-checkpoint",
+  comfyCheckpointGroup: "flux",
+};
+
+describe("SDXL LoRA catalog", () => {
+  it("publishes trigger words and support without file paths", () => {
+    const loras = listPublicLoras();
+    expect(loras.map((lora) => lora.id)).toEqual([
+      "detail_tweaker_xl",
+      "xl_more_art_full",
+      "super_eye_detailer_xl",
+      "realistic_skin_texture_xl",
+      "hand_detail_xl",
+    ]);
+    for (const lora of loras) {
+      expect(lora.file).toBeUndefined();
+      expect(lora.supports).toEqual([
+        { method: "text2image", family: "sdxl" },
+      ]);
+      expect(Array.isArray(lora.trigger_words)).toBe(true);
+      expect(typeof lora.default_strength).toBe("number");
+    }
+    expect(BASE_PROVIDER_CAPABILITIES.loras).toEqual(loras);
+  });
+
+  it("keeps supported rows in order and drops the rest", () => {
+    const stack = resolveLoraStack(
+      [
+        { id: "nope", strength: 1 },
+        { id: "hand_detail_xl", strength: 0.4 },
+        { id: "detail_tweaker_xl", strength: 0 },
+        { id: "super_eye_detailer_xl" },
+        "detail_tweaker_xl",
+      ],
+      { method: "text2image", family: "sdxl" },
+    );
+    expect(stack).toEqual([
+      {
+        id: "hand_detail_xl",
+        file: "_community\\sdxl\\hand_detail_xl.safetensors",
+        strength: 0.4,
+      },
+      {
+        id: "super_eye_detailer_xl",
+        file: "_community\\sdxl\\super_eye_detailer_xl.safetensors",
+        strength: 0.7,
+      },
+    ]);
+  });
+
+  it("drops the stack when the method or family is not supported", () => {
+    const request = [{ id: "detail_tweaker_xl", strength: 1.5 }];
+    expect(
+      resolveLoraStack(request, { method: "image2image", family: "sdxl" }),
+    ).toEqual([]);
+    expect(
+      resolveLoraStack(request, { method: "text2image", family: "flux" }),
+    ).toEqual([]);
+  });
+});
+
+describe("SDXL text-to-image LoRA stack", () => {
+  it("leaves the checkpoint graph alone when the stack is empty", () => {
+    const workflow = buildWorkflowByFamily({
+      managedWorkflowId: "text2image-sdxl-checkpoint",
+      prompt: "a cat",
+      modelFile: "sd_xl_base_1.0.safetensors",
+      comfyCheckpointGroup: "xl",
+    });
+    expect(workflow["40"]).toBeUndefined();
+    expect(workflow["41"]).toBeUndefined();
+    expect(workflow["31"].inputs.model).toEqual(["30", 0]);
+    expect(workflow["6"].inputs.clip).toEqual(["30", 1]);
+    expect(workflow["33"].inputs.clip).toEqual(["30", 1]);
+  });
+
+  it("applies the stack to the model and leaves CLIP on the checkpoint", () => {
+    const workflow = buildWorkflowByFamily({
+      managedWorkflowId: "text2image-sdxl-checkpoint",
+      prompt: "a cat",
+      modelFile: "sd_xl_base_1.0.safetensors",
+      comfyCheckpointGroup: "xl",
+      loras: [
+        {
+          id: "detail_tweaker_xl",
+          file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
+          strength: -1.5,
+        },
+        {
+          id: "hand_detail_xl",
+          file: "_community\\sdxl\\hand_detail_xl.safetensors",
+          strength: 0.8,
+        },
+      ],
+    });
+    expect(workflow["40"].class_type).toBe("LoadLoraModel");
+    expect(workflow["41"]).toBeUndefined();
+    expect(workflow["40"].inputs.model).toEqual(["30", 0]);
+    expect(workflow["31"].inputs.model).toEqual(["40", 0]);
+    expect(workflow["6"].inputs.clip).toEqual(["30", 1]);
+    expect(workflow["33"].inputs.clip).toEqual(["30", 1]);
+    expect(workflow["40"].inputs["loras.0.lora_name"]).toBe(
+      "_community\\sdxl\\detail_tweaker_xl.safetensors",
+    );
+    expect(workflow["40"].inputs["loras.0.strength"]).toBe(-1.5);
+    expect(workflow["40"].inputs["loras.1.strength"]).toBe(0.8);
+    expect(workflow["0"].inputs.text).toMatch(
+      /loras: detail_tweaker_xl@-1.5, hand_detail_xl@0.8/,
+    );
+  });
+
+  it("passes a supported stack through buildComfyArgs and ignores it otherwise", async () => {
+    resolveModel.mockReturnValue(SDXL);
+    const supported = await buildComfyArgs(
+      {
+        prompt: "a cat",
+        model: SDXL.modelId,
+        method: "text2image",
+        loras: [
+          { id: "detail_tweaker_xl", strength: 1.2 },
+          { id: "missing", strength: 1 },
+        ],
+      },
+      "/tmp",
+    );
+    expect(supported.payload.loras).toEqual([
+      {
+        id: "detail_tweaker_xl",
+        file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
+        strength: 1.2,
+      },
+    ]);
+
+    resolveModel.mockReturnValue(FLUX);
+    const ignored = await buildComfyArgs(
+      {
+        prompt: "a cat",
+        model: FLUX.modelId,
+        method: "text2image",
+        loras: [{ id: "detail_tweaker_xl", strength: 1.2 }],
+      },
+      "/tmp",
+    );
+    expect(ignored.payload.loras).toBeUndefined();
+  });
+});

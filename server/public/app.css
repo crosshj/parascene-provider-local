@@ -133,6 +133,38 @@ body {
   line-height: 1.25;
 }
 
+.lora-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lora-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4.6rem;
+  gap: 0.4rem;
+  align-items: start;
+}
+
+.lora-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.lora-triggers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lora-triggers .btn-secondary {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.68rem;
+}
+
 .media-slots {
   display: flex;
   flex-direction: column;

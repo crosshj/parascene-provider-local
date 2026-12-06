@@ -1,6 +1,7 @@
 "use strict";
 
 const { aspectRatioFieldDef } = require("../lib/aspect-ratio.js");
+const { listPublicLoras } = require("./lora-catalog.js");
 
 const BASE_PROVIDER_CAPABILITIES = {
   status: "operational",
@@ -969,6 +970,7 @@ const BASE_PROVIDER_CAPABILITIES = {
       },
     },
   },
+  loras: listPublicLoras(),
 };
 
 module.exports = {

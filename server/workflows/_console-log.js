@@ -117,6 +117,13 @@ function composeRunConsoleLog(input = {}) {
   ) {
     lines.push(`lyrics_only: ${INSTRUMENTAL_LORA}`);
   }
+  if (Array.isArray(input.loras) && input.loras.length) {
+    lines.push(
+      `loras: ${input.loras
+        .map((lora) => `${lora.id}@${lora.strength}`)
+        .join(", ")}`,
+    );
+  }
   if (negative) lines.push(`negative: ${negative}`);
 
   if (!lines.length) {

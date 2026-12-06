@@ -1,0 +1,322 @@
+{
+  "id": "sdxl-t2i-lora-stack-test",
+  "revision": 0,
+  "last_node_id": 10,
+  "last_link_id": 11,
+  "nodes": [
+    {
+      "id": 10,
+      "type": "MarkdownNote",
+      "pos": [-520, -40],
+      "size": [460, 640],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+"## SDXL text-to-image LoRA stack test\n\nBuilt-in nodes: **Load LoRA (Model)** and **Load LoRA (Text Encoder)**.\nSame file and same strength on both. Execute skips a row when **enabled** is off or strength is **0**.\n\nFiles are in `D:\\\\comfy_models\\\\loras\\\\_community\\\\sdxl\\\\`. Every row starts **disabled**, so Queue Prompt should match the checkpoint alone. Enable a row to apply that LoRA.\n\n- `_community\\\\sdxl\\\\detail_tweaker_xl.safetensors` — [Detail Tweaker XL v1.0](https://civitai.com/models/122359). No trigger. Start at **1.5** (negative reduces detail).\n- `_community\\\\sdxl\\\\xl_more_art_full_v1.safetensors` — [xl_more_art-full v1](https://civitai.com/models/124347). No required trigger. Optional word: Aerial. Start at **0.8**.\n- `_community\\\\sdxl\\\\super_eye_detailer_xl.safetensors` — [Super Eye Detailer XL](https://civitai.com/models/178167). Triggers: detailed eyes, perfect eyes, photorealistic eyes, perfect skin texture, freckles. Start at **0.7**.\n- `_community\\\\sdxl\\\\realistic_skin_texture_xl.safetensors` — [skin texture XL v4](https://civitai.com/models/580857?modelVersionId=707763). Triggers: skin texture style, detailed skin pore, detailed skin, realistic skin. Start at **0.6**.\n- `_community\\\\sdxl\\\\hand_detail_xl.safetensors` — [Hand Detail XL](https://civitai.com/models/260852). Trigger is uncertain (`hand` or `detailed hands`). Start at **0.8**.\n\nThe prompt already contains those phrases. Enabling a row is the only change between runs."
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [0, 80],
+      "size": [420, 98],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ckpt_name",
+          "type": "COMBO",
+          "widget": { "name": "ckpt_name" },
+          "link": null
+        }
+      ],
+      "outputs": [
+        { "name": "MODEL", "type": "MODEL", "slot_index": 0, "links": [1] },
+        { "name": "CLIP", "type": "CLIP", "slot_index": 1, "links": [2] },
+        { "name": "VAE", "type": "VAE", "slot_index": 2, "links": [3] }
+      ],
+      "properties": { "Node name for S&R": "CheckpointLoaderSimple" },
+      "widgets_values": ["xl\\sd_xl_base_1.0.safetensors"]
+    },
+    {
+      "id": 2,
+      "type": "LoadLoraModel",
+      "pos": [480, -20],
+      "size": [640, 520],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 1 },
+        { "label": "LoRA #1 lora_name", "name": "loras.0.lora_name", "type": "COMBO", "widget": { "name": "loras.0.lora_name" }, "link": null },
+        { "label": "LoRA #1 strength", "name": "loras.0.strength", "type": "FLOAT", "widget": { "name": "loras.0.strength" }, "link": null },
+        { "label": "LoRA #1 enabled", "name": "loras.0.enabled", "type": "BOOLEAN", "widget": { "name": "loras.0.enabled" }, "link": null },
+        { "label": "LoRA #2 lora_name", "name": "loras.1.lora_name", "type": "COMBO", "widget": { "name": "loras.1.lora_name" }, "link": null },
+        { "label": "LoRA #2 strength", "name": "loras.1.strength", "type": "FLOAT", "widget": { "name": "loras.1.strength" }, "link": null },
+        { "label": "LoRA #2 enabled", "name": "loras.1.enabled", "type": "BOOLEAN", "widget": { "name": "loras.1.enabled" }, "link": null },
+        { "label": "LoRA #3 lora_name", "name": "loras.2.lora_name", "type": "COMBO", "widget": { "name": "loras.2.lora_name" }, "link": null },
+        { "label": "LoRA #3 strength", "name": "loras.2.strength", "type": "FLOAT", "widget": { "name": "loras.2.strength" }, "link": null },
+        { "label": "LoRA #3 enabled", "name": "loras.2.enabled", "type": "BOOLEAN", "widget": { "name": "loras.2.enabled" }, "link": null },
+        { "label": "LoRA #4 lora_name", "name": "loras.3.lora_name", "type": "COMBO", "widget": { "name": "loras.3.lora_name" }, "link": null },
+        { "label": "LoRA #4 strength", "name": "loras.3.strength", "type": "FLOAT", "widget": { "name": "loras.3.strength" }, "link": null },
+        { "label": "LoRA #4 enabled", "name": "loras.3.enabled", "type": "BOOLEAN", "widget": { "name": "loras.3.enabled" }, "link": null },
+        { "label": "LoRA #5 lora_name", "name": "loras.4.lora_name", "type": "COMBO", "widget": { "name": "loras.4.lora_name" }, "link": null },
+        { "label": "LoRA #5 strength", "name": "loras.4.strength", "type": "FLOAT", "widget": { "name": "loras.4.strength" }, "link": null },
+        { "label": "LoRA #5 enabled", "name": "loras.4.enabled", "type": "BOOLEAN", "widget": { "name": "loras.4.enabled" }, "link": null }
+      ],
+      "outputs": [
+        { "name": "MODEL", "type": "MODEL", "links": [4] }
+      ],
+      "properties": { "Node name for S&R": "LoadLoraModel" },
+      "widgets_values": [
+        5,
+        "_community\\sdxl\\detail_tweaker_xl.safetensors",
+        1.5,
+        false,
+        "_community\\sdxl\\xl_more_art_full_v1.safetensors",
+        0.8,
+        false,
+        "_community\\sdxl\\super_eye_detailer_xl.safetensors",
+        0.7,
+        false,
+        "_community\\sdxl\\realistic_skin_texture_xl.safetensors",
+        0.6,
+        false,
+        "_community\\sdxl\\hand_detail_xl.safetensors",
+        0.8,
+        false
+      ],
+      "widgets_values_named": {
+        "loras": 5,
+        "loras.0.lora_name": "_community\\sdxl\\detail_tweaker_xl.safetensors",
+        "loras.0.strength": 1.5,
+        "loras.0.enabled": false,
+        "loras.1.lora_name": "_community\\sdxl\\xl_more_art_full_v1.safetensors",
+        "loras.1.strength": 0.8,
+        "loras.1.enabled": false,
+        "loras.2.lora_name": "_community\\sdxl\\super_eye_detailer_xl.safetensors",
+        "loras.2.strength": 0.7,
+        "loras.2.enabled": false,
+        "loras.3.lora_name": "_community\\sdxl\\realistic_skin_texture_xl.safetensors",
+        "loras.3.strength": 0.6,
+        "loras.3.enabled": false,
+        "loras.4.lora_name": "_community\\sdxl\\hand_detail_xl.safetensors",
+        "loras.4.strength": 0.8,
+        "loras.4.enabled": false
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadLoraTextEncoder",
+      "pos": [480, 540],
+      "size": [640, 520],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        { "name": "clip", "type": "CLIP", "link": 2 },
+        { "label": "LoRA #1 lora_name", "name": "loras.0.lora_name", "type": "COMBO", "widget": { "name": "loras.0.lora_name" }, "link": null },
+        { "label": "LoRA #1 strength", "name": "loras.0.strength", "type": "FLOAT", "widget": { "name": "loras.0.strength" }, "link": null },
+        { "label": "LoRA #1 enabled", "name": "loras.0.enabled", "type": "BOOLEAN", "widget": { "name": "loras.0.enabled" }, "link": null },
+        { "label": "LoRA #2 lora_name", "name": "loras.1.lora_name", "type": "COMBO", "widget": { "name": "loras.1.lora_name" }, "link": null },
+        { "label": "LoRA #2 strength", "name": "loras.1.strength", "type": "FLOAT", "widget": { "name": "loras.1.strength" }, "link": null },
+        { "label": "LoRA #2 enabled", "name": "loras.1.enabled", "type": "BOOLEAN", "widget": { "name": "loras.1.enabled" }, "link": null },
+        { "label": "LoRA #3 lora_name", "name": "loras.2.lora_name", "type": "COMBO", "widget": { "name": "loras.2.lora_name" }, "link": null },
+        { "label": "LoRA #3 strength", "name": "loras.2.strength", "type": "FLOAT", "widget": { "name": "loras.2.strength" }, "link": null },
+        { "label": "LoRA #3 enabled", "name": "loras.2.enabled", "type": "BOOLEAN", "widget": { "name": "loras.2.enabled" }, "link": null },
+        { "label": "LoRA #4 lora_name", "name": "loras.3.lora_name", "type": "COMBO", "widget": { "name": "loras.3.lora_name" }, "link": null },
+        { "label": "LoRA #4 strength", "name": "loras.3.strength", "type": "FLOAT", "widget": { "name": "loras.3.strength" }, "link": null },
+        { "label": "LoRA #4 enabled", "name": "loras.3.enabled", "type": "BOOLEAN", "widget": { "name": "loras.3.enabled" }, "link": null },
+        { "label": "LoRA #5 lora_name", "name": "loras.4.lora_name", "type": "COMBO", "widget": { "name": "loras.4.lora_name" }, "link": null },
+        { "label": "LoRA #5 strength", "name": "loras.4.strength", "type": "FLOAT", "widget": { "name": "loras.4.strength" }, "link": null },
+        { "label": "LoRA #5 enabled", "name": "loras.4.enabled", "type": "BOOLEAN", "widget": { "name": "loras.4.enabled" }, "link": null }
+      ],
+      "outputs": [
+        { "name": "CLIP", "type": "CLIP", "links": [5, 6] }
+      ],
+      "properties": { "Node name for S&R": "LoadLoraTextEncoder" },
+      "widgets_values": [
+        5,
+        "_community\\sdxl\\detail_tweaker_xl.safetensors",
+        1.5,
+        false,
+        "_community\\sdxl\\xl_more_art_full_v1.safetensors",
+        0.8,
+        false,
+        "_community\\sdxl\\super_eye_detailer_xl.safetensors",
+        0.7,
+        false,
+        "_community\\sdxl\\realistic_skin_texture_xl.safetensors",
+        0.6,
+        false,
+        "_community\\sdxl\\hand_detail_xl.safetensors",
+        0.8,
+        false
+      ],
+      "widgets_values_named": {
+        "loras": 5,
+        "loras.0.lora_name": "_community\\sdxl\\detail_tweaker_xl.safetensors",
+        "loras.0.strength": 1.5,
+        "loras.0.enabled": false,
+        "loras.1.lora_name": "_community\\sdxl\\xl_more_art_full_v1.safetensors",
+        "loras.1.strength": 0.8,
+        "loras.1.enabled": false,
+        "loras.2.lora_name": "_community\\sdxl\\super_eye_detailer_xl.safetensors",
+        "loras.2.strength": 0.7,
+        "loras.2.enabled": false,
+        "loras.3.lora_name": "_community\\sdxl\\realistic_skin_texture_xl.safetensors",
+        "loras.3.strength": 0.6,
+        "loras.3.enabled": false,
+        "loras.4.lora_name": "_community\\sdxl\\hand_detail_xl.safetensors",
+        "loras.4.strength": 0.8,
+        "loras.4.enabled": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "pos": [1180, 40],
+      "size": [420, 200],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        { "name": "clip", "type": "CLIP", "link": 5 },
+        { "name": "text", "type": "STRING", "widget": { "name": "text" }, "link": null }
+      ],
+      "outputs": [
+        { "name": "CONDITIONING", "type": "CONDITIONING", "slot_index": 0, "links": [7] }
+      ],
+      "title": "Positive",
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": [
+        "portrait photo of a person facing the camera, both hands raised and visible, detailed eyes, perfect eyes, photorealistic eyes, realistic skin, detailed skin, skin texture style, hand"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [1180, 280],
+      "size": [420, 160],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        { "name": "clip", "type": "CLIP", "link": 6 },
+        { "name": "text", "type": "STRING", "widget": { "name": "text" }, "link": null }
+      ],
+      "outputs": [
+        { "name": "CONDITIONING", "type": "CONDITIONING", "slot_index": 0, "links": [8] }
+      ],
+      "title": "Negative",
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": ["blurry, low quality, watermark, extra fingers"],
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 6,
+      "type": "EmptyLatentImage",
+      "pos": [1180, 500],
+      "size": [420, 106],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        { "name": "width", "type": "INT", "widget": { "name": "width" }, "link": null },
+        { "name": "height", "type": "INT", "widget": { "name": "height" }, "link": null },
+        { "name": "batch_size", "type": "INT", "widget": { "name": "batch_size" }, "link": null }
+      ],
+      "outputs": [
+        { "name": "LATENT", "type": "LATENT", "slot_index": 0, "links": [9] }
+      ],
+      "properties": { "Node name for S&R": "EmptyLatentImage" },
+      "widgets_values": [1024, 1024, 1]
+    },
+    {
+      "id": 7,
+      "type": "KSampler",
+      "pos": [1660, 80],
+      "size": [315, 262],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 4 },
+        { "name": "positive", "type": "CONDITIONING", "link": 7 },
+        { "name": "negative", "type": "CONDITIONING", "link": 8 },
+        { "name": "latent_image", "type": "LATENT", "link": 9 },
+        { "name": "seed", "type": "INT", "widget": { "name": "seed" }, "link": null },
+        { "name": "steps", "type": "INT", "widget": { "name": "steps" }, "link": null },
+        { "name": "cfg", "type": "FLOAT", "widget": { "name": "cfg" }, "link": null },
+        { "name": "sampler_name", "type": "COMBO", "widget": { "name": "sampler_name" }, "link": null },
+        { "name": "scheduler", "type": "COMBO", "widget": { "name": "scheduler" }, "link": null },
+        { "name": "denoise", "type": "FLOAT", "widget": { "name": "denoise" }, "link": null }
+      ],
+      "outputs": [
+        { "name": "LATENT", "type": "LATENT", "slot_index": 0, "links": [10] }
+      ],
+      "properties": { "Node name for S&R": "KSampler" },
+      "widgets_values": [1073668384962906, "fixed", 32, 5.5, "dpmpp_2m_sde", "karras", 1]
+    },
+    {
+      "id": 8,
+      "type": "VAEDecode",
+      "pos": [1660, 400],
+      "size": [315, 46],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        { "name": "samples", "type": "LATENT", "link": 10 },
+        { "name": "vae", "type": "VAE", "link": 3 }
+      ],
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "slot_index": 0, "links": [11] }
+      ],
+      "properties": { "Node name for S&R": "VAEDecode" },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "PreviewImage",
+      "pos": [2040, 80],
+      "size": [520, 540],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        { "name": "images", "type": "IMAGE", "link": 11 }
+      ],
+      "outputs": [],
+      "properties": { "Node name for S&R": "PreviewImage" },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "MODEL"],
+    [2, 1, 1, 3, 0, "CLIP"],
+    [3, 1, 2, 8, 1, "VAE"],
+    [4, 2, 0, 7, 0, "MODEL"],
+    [5, 3, 0, 4, 0, "CLIP"],
+    [6, 3, 0, 5, 0, "CLIP"],
+    [7, 4, 0, 7, 1, "CONDITIONING"],
+    [8, 5, 0, 7, 2, "CONDITIONING"],
+    [9, 6, 0, 7, 3, "LATENT"],
+    [10, 7, 0, 8, 0, "LATENT"],
+    [11, 8, 0, 9, 0, "IMAGE"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}
