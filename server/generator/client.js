@@ -13,6 +13,7 @@ const {
   comfyLogTextSince,
 } = require("./managed-instance.js");
 const { buildWorkflowByFamily } = require("../workflows/_index.js");
+const { extractYueScore, SCORE_NODES } = require("../lib/yue-score.js");
 const {
   extractHistoryExecutionError,
   historyHasPromptEntry,
@@ -407,7 +408,10 @@ async function pollHistoryForOutput(
     }
     try {
       if (wantsAudio) {
-        return parseOutputAudio(data, promptId);
+        return {
+          ...parseOutputAudio(data, promptId),
+          outputs: data[promptId].outputs,
+        };
       }
       if (wantsVideo) {
         return parseOutputVideo(data, promptId);
@@ -592,6 +596,11 @@ async function _runComfyGenerationOnce(input, outDir, started, opts = {}) {
 
   fs.writeFileSync(outPath, fileBuffer);
 
+  const score = extractYueScore(mediaRef.outputs, input, workflow);
+  if (!score && SCORE_NODES[workflowId]) {
+    console.warn(`[comfy] no ABC score in history for ${workflowId}`);
+  }
+
   return {
     ok: true,
     file_name: fileName,
@@ -601,6 +610,7 @@ async function _runComfyGenerationOnce(input, outDir, started, opts = {}) {
     seed: input.seed,
     elapsed_ms: Date.now() - started,
     media_kind: kind,
+    ...(score ? { score } : {}),
   };
 }
 

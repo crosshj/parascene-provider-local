@@ -352,6 +352,7 @@ async function _processLoop() {
             elapsed_ms: result.elapsed_ms,
             backend: "comfy",
             media_kind: result.media_kind,
+            ...(result.score ? { score: result.score } : {}),
           };
           current.data_removed = false;
         } else {

@@ -264,6 +264,13 @@ async function handleApiPost(req, res, ctx = {}) {
         result: job.result,
       });
     }
+    // The score is kept in the job record, so it outlives the audio file.
+    if (args.artifact === "score") {
+      const score = job.result?.score;
+      return score
+        ? sendJson(res, 200, { job_id: job.id, score })
+        : sendJson(res, 404, { error: "No score for this job", job_id: job.id });
+    }
     if (job.data_removed || job.result?.data_removed) {
       return sendJson(res, 410, {
         async: true,
@@ -294,6 +301,7 @@ async function handleApiPost(req, res, ctx = {}) {
             "Cache-Control": "no-cache",
             "X-Credits": String(job.credits ?? resolveMethodCredits(job.method)),
           };
+          if (job.result.score) headers["X-Score"] = "1";
           res.writeHead(200, headers);
           res.end(data);
         });
