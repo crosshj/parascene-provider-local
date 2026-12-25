@@ -13,6 +13,7 @@ const SCORE_NODES = {
   "audio2audio-ace_music_flash_yue2_cover": { preview: "12", mode: "melody" },
   // Our render node shows its ABC itself: melody and chords only.
   "text2audio-score_synth": { preview: "8", mode: "melody" },
+  "audio2audio-score_synth_cover": { preview: "8", mode: "melody" },
 };
 
 function scoreText(slot) {

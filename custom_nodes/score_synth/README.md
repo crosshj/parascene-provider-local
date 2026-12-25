@@ -34,7 +34,7 @@ If the file can't be read, songs still render: our own synth plays the closest s
 - `master.py`: loudness, compression, stereo width and limiting
 - `cover.py`, `tags.py`: cover art and ID3 tags
 
-The LLM instructions are in `server/workflows/text2audio/score_synth.json` (nodes 2 and 6).
+The LLM instructions are in `server/workflows/text2audio/score_synth.json` (nodes 2 and 6). The cover workflow, `audio2audio/score_synth_cover.js`, reuses that graph and gets its ABC from a transcription of the input audio.
 
 Sound sources to try next: `_docs/score_synth_options.md`.
 

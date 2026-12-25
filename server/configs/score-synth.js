@@ -1,6 +1,6 @@
 "use strict";
 
-/** Options for the Score Synth text2audio model. The engine is custom_nodes/score_synth. */
+/** Options for the Score Synth models. The engine is custom_nodes/score_synth. */
 
 const MIN_SECONDS = 15;
 const MAX_SECONDS = 300;
@@ -60,6 +60,9 @@ const SCORE_SYNTH_FIELDS = {
   },
 };
 
+/** A cover is as long as the song it follows. */
+const { duration_seconds: _length, ...SCORE_SYNTH_COVER_FIELDS } = SCORE_SYNTH_FIELDS;
+
 function optionalNumber(value, label, min, max) {
   if (value === undefined || value === null || String(value).trim() === "") return undefined;
   const n = Number(value);
@@ -103,4 +106,4 @@ function resolveScoreSynthArgs(body) {
   );
 }
 
-module.exports = { SCORE_SYNTH_FIELDS, KEYS, LEAD_SOUNDS, resolveScoreSynthArgs };
+module.exports = { SCORE_SYNTH_FIELDS, SCORE_SYNTH_COVER_FIELDS, KEYS, LEAD_SOUNDS, resolveScoreSynthArgs };

@@ -737,6 +737,18 @@ const AUDIO2AUDIO_MODEL_PRESETS = {
     capabilities: caps(["a2a", "userAudio"]),
     nativeAudio: true,
   },
+  // Transcribes the song, then Score Synth plays the score.
+  score_synth_cover: {
+    managedWorkflowId: "audio2audio-score_synth_cover",
+    family: "score-synth-cover",
+    loadKind: "diffusion_model",
+    modelFile: "qwen3.5_9b_w4a8_gptq.safetensors",
+    modelPath: "",
+    comfyCheckpointGroup: null,
+    diffusionModelComfyName: null,
+    capabilities: caps(["a2a", "userAudio"]),
+    nativeAudio: true,
+  },
 };
 
 function getAudio2audioPreset(clientModelField) {

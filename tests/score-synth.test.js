@@ -7,6 +7,10 @@ const path = require("path");
 
 process.env.DATA_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "score-synth-"));
 
+jest.mock("../server/generator/audio-input.js", () => ({
+  downloadAudioToComfyInput: jest.fn(async () => ["song.mp3"]),
+}));
+
 const { buildComfyArgs } = require("../server/lib/comfy-args.js");
 const { buildWorkflowByFamily } = require("../server/workflows/_index.js");
 const { extractYueScore } = require("../server/lib/yue-score.js");
@@ -55,6 +59,36 @@ describe("Score Synth", () => {
         if (Array.isArray(input)) expect(graph[input[0]]).toBeDefined();
       }
     }
+  });
+
+  it("a cover plays the score of its input audio", async () => {
+    const cover = {
+      method: "audio2audio", model: "score_synth_cover", input_audio_urls: ["https://cdn.example/a.mp3"],
+    };
+    const { payload, graph } = await build({ ...cover, bpm: 90, key: "Em", lead_sound: "bell", duration_seconds: 60, abc: ABC });
+    expect(payload).toMatchObject({ managedWorkflowId: "audio2audio-score_synth_cover", expectAudio: true });
+    expect(payload.abc).toBeUndefined();
+    expect(graph["45"].inputs.audio).toBe("song.mp3");
+    expect(graph["41"].inputs).toMatchObject({ mode: "full", audio: ["40", 0] });
+    expect(graph["40"].inputs).toMatchObject({ audio: ["45", 0], duration: 290 });
+    expect(graph["5"].inputs).toMatchObject({ abc: ["41", 0], seconds: 0, bpm: 90, key: "Em", lead_sound: "bell", seed: 5 });
+    // The planner reads the request and the transcription together.
+    expect(graph["4"].inputs.prompt).toEqual(["10", 0]);
+    expect(graph["10"].inputs).toMatchObject({ string_a: ["3", 0], string_b: ["41", 0] });
+    expect(graph["3"].inputs.value).toMatch(/Do not change them[^]*\n$/);
+    expect(graph["3"].inputs.value).not.toContain("LENGTH");
+    expect(graph["7"]).toBeUndefined();
+    expect(Object.keys(graph)[0]).toBe("0");
+    for (const node of Object.values(graph)) {
+      for (const input of Object.values(node.inputs)) {
+        if (Array.isArray(input)) expect(graph[input[0]]).toBeDefined();
+      }
+    }
+    expect(extractYueScore({ 8: { text: [ABC] } }, payload, graph)).toEqual({ abc: ABC, mode: "melody", source: "transcribed" });
+    await expect(build({ ...cover, input_audio_urls: [] })).rejects.toThrow(/input_audio_urls/);
+    await expect(build({ ...cover, bpm: 20 })).rejects.toThrow(/Tempo must be/);
+    const option = BASE_PROVIDER_CAPABILITIES.methods.audio2audio.fields.model.options.find((o) => o.value === "score_synth_cover");
+    expect(Object.keys(option.fields)).toEqual(["bpm", "key", "lead_sound"]);
   });
 
   it.each([

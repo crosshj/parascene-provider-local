@@ -251,6 +251,11 @@ async function buildComfyArgs(body, outputDir) {
       throw new Error("audio2audio requires input_audio_urls to be provided.");
     }
     const aceArgs = isAceMusic(presetKey) ? resolveAceMusicArgs(body) : null;
+    // The score comes from the audio, and so does the length.
+    const synthArgs =
+      presetKey === "score_synth_cover"
+        ? resolveScoreSynthArgs({ bpm: body.bpm, key: body.key, lead_sound: body.lead_sound })
+        : null;
     const audioFiles = await downloadAudioToComfyInput(inputAudioUrls);
     const [audioFilename] = audioFiles;
     if (!audioFilename) {
@@ -272,6 +277,7 @@ async function buildComfyArgs(body, outputDir) {
       inputAudioFilename: audioFilename,
       expectAudio: true,
     };
+    if (synthArgs) Object.assign(payload, synthArgs);
     if (aceArgs) {
       Object.assign(payload, aceArgs);
       if (!payload.durationSeconds) {

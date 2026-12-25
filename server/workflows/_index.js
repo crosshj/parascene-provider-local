@@ -37,6 +37,7 @@ const WORKFLOWS = {
   // (LTXVAudioOnlyModel, LTXVAudioOnlyEmptyVideoLatent) with no core stand-in.
   // "text2audio-ltx2_5_t2a": require("./text2audio/ltx2_5_t2a.js"),
   "audio2audio-yue2_cover": require("./audio2audio/yue2_cover.js"),
+  "audio2audio-score_synth_cover": require("./audio2audio/score_synth_cover.js"),
   "audio2audio-ace_music_flash_cover": require("./audio2audio/ace_music_flash_cover.js"),
   "audio2audio-ace_music_flash_yue2_cover": require("./audio2audio/ace_music_flash_yue2_cover.js"),
 

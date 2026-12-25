@@ -7,13 +7,13 @@ const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "score_synth.json"), "utf8"),
 );
 
-const NODES = { request: "3", planner: "4", plan: "5", melodist: "7", render: "8" };
+const NODES = { request: "3", planner: "4", plan: "5", melodist: "7", render: "8", requestWithScore: "10" };
 
 /** What the first LLM pass is asked for. */
-function songRequest({ prompt, durationSeconds, bpm, musicKey, abc }) {
+function songRequest({ prompt, durationSeconds, bpm, musicKey, abc, abcFrom }) {
   const lines = [`SONG REQUEST: ${String(prompt ?? "").trim()}`];
   if (bpm) lines.push(`TEMPO: exactly ${bpm} BPM`);
-  if (abc) {
+  if (abc || abcFrom) {
     lines.push(
       "",
       "The melody and chords are already written, in the ABC below. Do not change them.",
@@ -42,13 +42,15 @@ function songRequest({ prompt, durationSeconds, bpm, musicKey, abc }) {
  * Score Synth: an LLM writes a score, and our node plays it.
  *
  * Overrides: prompt, seed, durationSeconds, bpm, musicKey, leadSound, abc.
+ * abcFrom is a node output that has the ABC, for a score only known while the graph runs.
  * Two LLM passes: the plan (sections, chords, parts), then the melodies.
  * ABC supplies the melody and chords, so it drops the second pass.
  */
 function ScoreSynthText2AudioWorkflow(overrides = {}) {
   const workflow = JSON.parse(JSON.stringify(WORKFLOW_TEMPLATE));
   const seed = Number.isInteger(overrides.seed) && overrides.seed >= 0 ? overrides.seed : 0;
-  const abc = String(overrides.abc ?? "").trim();
+  const { abcFrom } = overrides;
+  const abc = abcFrom ? "" : String(overrides.abc ?? "").trim();
 
   workflow[NODES.request].inputs.value = songRequest({ ...overrides, abc });
   Object.assign(workflow[NODES.plan].inputs, {
@@ -57,14 +59,22 @@ function ScoreSynthText2AudioWorkflow(overrides = {}) {
     bpm: overrides.bpm || 0,
     key: overrides.musicKey || "",
     lead_sound: overrides.leadSound || "auto",
-    abc,
+    abc: abcFrom || abc,
     seed,
   });
   workflow[NODES.render].inputs.seed = seed;
   for (const id of [NODES.planner, NODES.melodist]) {
     workflow[id].inputs["sampling_mode.seed"] = seed;
   }
-  if (abc) {
+  if (abcFrom) {
+    workflow[NODES.requestWithScore] = {
+      inputs: { string_a: [NODES.request, 0], string_b: abcFrom, delimiter: "" },
+      class_type: "StringConcatenate",
+      _meta: { title: "Song request with the score" },
+    };
+    workflow[NODES.planner].inputs.prompt = [NODES.requestWithScore, 0];
+  }
+  if (abc || abcFrom) {
     delete workflow[NODES.render].inputs.melodies;
     delete workflow[NODES.melodist];
     delete workflow["6"];

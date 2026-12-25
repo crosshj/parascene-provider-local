@@ -3,7 +3,7 @@
 const { aspectRatioFieldDef } = require("../lib/aspect-ratio.js");
 const { listPublicLoras } = require("./lora-catalog.js");
 const { ACE_MUSIC_CREDIT, ACE_MUSIC_FIELDS } = require("./ace-music.js");
-const { SCORE_SYNTH_FIELDS } = require("./score-synth.js");
+const { SCORE_SYNTH_FIELDS, SCORE_SYNTH_COVER_FIELDS } = require("./score-synth.js");
 
 const BASE_PROVIDER_CAPABILITIES = {
   status: "operational",
@@ -969,6 +969,12 @@ const BASE_PROVIDER_CAPABILITIES = {
               hint: `${ACE_MUSIC_CREDIT} writes a new song on the input's melody and YuE2 performs it. Optional lyrics and length.`,
               fields: ACE_MUSIC_FIELDS,
             },
+            {
+              label: "Score Synth — instrumental cover",
+              value: "score_synth_cover",
+              hint: "Transcribes the input's melody and chords, and a synthesizer plays them in the requested style. Optional tempo, key and lead sound. No vocals.",
+              fields: SCORE_SYNTH_COVER_FIELDS,
+            },
           ],
         },
         prompt: {
@@ -980,7 +986,7 @@ const BASE_PROVIDER_CAPABILITIES = {
           label: "Lyrics",
           type: "text",
           required: false,
-          description: "Optional lyrics for the cover.",
+          description: "Optional lyrics for the cover. Ignored by Score Synth.",
         },
         input_audio_urls: {
           label: "Input Audio",
