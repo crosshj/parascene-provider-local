@@ -1,0 +1,490 @@
+{
+ "title": "Vespers for an Empty House",
+ "genre": "Gothic Rock",
+ "bpm": 112,
+ "key": "Dm",
+ "feel": "tight",
+ "ending": "decay",
+ "character": {
+  "dark": 0.9,
+  "grit": 0.3,
+  "space": 0.9,
+  "unstable": 0.8
+ },
+ "sounds": {
+  "kit": "power",
+  "bass": "pick_bass",
+  "pad": "choir",
+  "keys": "church_organ",
+  "lead": "music_box",
+  "harmony": "same"
+ },
+ "mix": {
+  "lead": 0.5
+ },
+ "pedals": {
+  "chorus": [
+   "flanger",
+   "delay",
+   "reverb"
+  ],
+  "crunch": [
+   "chorus",
+   "reverb"
+  ],
+  "bass": [
+   "chorus",
+   "flanger"
+  ],
+  "keys": [
+   "chorus",
+   "reverb"
+  ],
+  "lead": [
+   "tremolo",
+   "delay",
+   "reverb"
+  ]
+ },
+ "sections": [
+  {
+   "name": "threshold",
+   "chords": [
+    "Dm",
+    "Dm",
+    "Dm",
+    "Dm"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "level": -7,
+   "lead_role": "none",
+   "gestures": [
+    {
+     "kind": "wind",
+     "beats": 20,
+     "gain": 1.3
+    },
+    {
+     "kind": "toll",
+     "note": "D2"
+    },
+    {
+     "kind": "toll",
+     "bar": 2,
+     "note": "D2"
+    },
+    {
+     "kind": "drone",
+     "bar": 1,
+     "beats": 14,
+     "note": "D2",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "name": "procession",
+   "chords": [
+    "Dm",
+    "A/C#",
+    "Dm/C",
+    "G/B",
+    "Bb",
+    "Bbm",
+    "Dm/A",
+    "A"
+   ],
+   "drums": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "machine",
+    "machine",
+    "machine",
+    "machine"
+   ],
+   "fill": false,
+   "bass": "none",
+   "riff": {
+    "bass": [
+     "D2:.5*7 Eb2:.5",
+     "C#2:.5*6 E2:.5 D2:.5",
+     "C2:.5*7 Db2:.5",
+     "B1:.5*6 D2:.5 C2:.5",
+     "Bb1:.5*7 A1:.5",
+     "Bb1:.5*4 Db2:.5*2 C2:.5 Bb1:.5",
+     "A1:.5*7 Bb1:.5",
+     "A1:.5*4 Bb1:.5*2 C#2:.5 E2:.5"
+    ],
+    "crunch": [
+     "-:4",
+     "-:4",
+     "-:4",
+     "-:4",
+     "D2:4n",
+     "D2:4n",
+     "A1:4",
+     "A1:2 Bb1:2n"
+    ],
+    "chorus": [
+     "-:4",
+     "-:4",
+     "-:4",
+     "-:4",
+     "-:1 A4:3rv",
+     "-:1 Bb4:3rv",
+     "-:1 A4:3rv",
+     "-:1 G4:1r E4:2rv"
+    ]
+   },
+   "level": -4,
+   "lead_role": "none",
+   "gestures": [
+    {
+     "kind": "toll",
+     "note": "D2"
+    },
+    {
+     "kind": "drone",
+     "beats": 18,
+     "note": "D2",
+     "gain": 0.7
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beats": 4
+    },
+    {
+     "kind": "boom",
+     "bar": 4
+    },
+    {
+     "kind": "toll",
+     "bar": 4,
+     "note": "D2",
+     "gain": 0.7
+    },
+    {
+     "kind": "reverse",
+     "bar": 7,
+     "beat": 2,
+     "beats": 2
+    }
+   ]
+  },
+  {
+   "name": "verse",
+   "chords": [
+    "Dm",
+    "A/C#",
+    "Dm/C",
+    "G/B",
+    "Bb",
+    "Bbm",
+    "Dm/A",
+    "A"
+   ],
+   "drums": "machine",
+   "fill": false,
+   "bass": "none",
+   "riff": {
+    "bass": [
+     "D2:.5*7 Eb2:.5",
+     "C#2:.5*6 E2:.5 D2:.5",
+     "C2:.5*7 Db2:.5",
+     "B1:.5*6 D2:.5 C2:.5",
+     "Bb1:.5*7 A1:.5",
+     "Bb1:.5*4 Db2:.5*2 C2:.5 Bb1:.5",
+     "A1:.5*7 Bb1:.5",
+     "A1:.5*4 Bb1:.5*2 C#2:.5 E2:.5"
+    ],
+    "chorus": [
+     "-:1 A4:1r F4:.5r E4:1.5r",
+     "-:1 A4:1r E4:.5r C#4:1.5r",
+     "-:1 A4:1r F4:.5r D4:1.5r",
+     "-:.5 G4:1.5r D4:2r",
+     "-:1 F4:1r D4:.5r F4:1.5r",
+     "-:1 F4:1r Db4:.5r F4:1.5r",
+     "-:1 E4:1.5r F4:1.5r",
+     "-:.5 E4:1r Bb3:1r A3:1.5r"
+    ]
+   },
+   "pad": 0.08,
+   "level": -3,
+   "lead_role": "none"
+  },
+  {
+   "name": "chorus",
+   "chords": [
+    "Dm",
+    "Eb",
+    "Dm",
+    "Bb",
+    "Dm",
+    "Eb",
+    "Bbm",
+    "A"
+   ],
+   "drums": "machine",
+   "fill": false,
+   "crashes": [
+    0,
+    4
+   ],
+   "bass_line": [
+    "D2:.5*8",
+    "D2:.5*6 Eb2:1",
+    "D2:.5*8",
+    "Bb1:.5*6 A1:1",
+    "D2:.5*8",
+    "D2:.5*6 Eb2:1",
+    "Bb1:.5*8",
+    "A1:.5*4 Bb1:.5*2 C#2:1"
+   ],
+   "riff": {
+    "chorus": [
+     "D4:2v F4:1v E4:1",
+     "Eb4:3v D4:1",
+     "D4:2v A3:1 C4:1",
+     "Bb3:3v A3:1",
+     "D4:2v F4:1v A4:1v",
+     "Ab4:3v F4:1",
+     "F4:1.5v E4:.5 Db4:2v",
+     "C#4:4v"
+    ],
+    "crunch": [
+     "D2:4",
+     "Eb2:2 D2:2n",
+     "D2:4",
+     "Bb1:3 A1:1",
+     "D2:4",
+     "Eb2:2 D2:2n",
+     "Bb1:4",
+     "A1:3 Bb1:1n"
+    ]
+   },
+   "keys": "block",
+   "pad": 0.2,
+   "lead_role": "none",
+   "gestures": [
+    {
+     "kind": "boom"
+    },
+    {
+     "kind": "toll",
+     "bar": 7,
+     "note": "D2",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "name": "nursery",
+   "chords": [
+    "Dm",
+    "Bbm",
+    "Dm",
+    "A"
+   ],
+   "tempo": 0.7,
+   "drums": "none",
+   "fill": false,
+   "bass": "none",
+   "pad": 0.12,
+   "level": -8,
+   "lead_role": "sing",
+   "lead": [
+    "A5:1 F5:.5 E5:.5 D5:1 -:1",
+    "Bb5:1 F5:.5 E5:.5 Db5:1 -:1",
+    "A5:1 F5:.5 E5:.5 D5:1 Eb5:1",
+    "E5:2 -:2"
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "beats": 16
+    },
+    {
+     "kind": "drone",
+     "beats": 15,
+     "note": "D2",
+     "gain": 0.8
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beats": 3.75,
+     "gain": 1.6
+    },
+    {
+     "kind": "stop",
+     "bar": 3,
+     "beat": 3.75,
+     "beats": 0.25
+    }
+   ]
+  },
+  {
+   "name": "collapse",
+   "chords": [
+    "Dm",
+    "Eb",
+    "Dm",
+    "Bbm",
+    "Dm",
+    "Eb",
+    "Bbm",
+    "Eb"
+   ],
+   "drums": [
+    "machine",
+    "machine",
+    "machine",
+    "machine",
+    "tribal",
+    "tribal",
+    "tribal",
+    "tribal"
+   ],
+   "fill": false,
+   "crashes": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "bass_line": [
+    "D2:.5*8",
+    "D2:.5*6 Eb2:1",
+    "D2:.5*8",
+    "Bb1:.5*6 A1:1",
+    "D2:.5*8",
+    "D2:.5*6 Eb2:1",
+    "Bb1:.5*8",
+    "A1:.5*4 Bb1:.5*2 C#2:1"
+   ],
+   "riff": {
+    "crunch": [
+     "D2:4",
+     "Eb2:2 D2:2n",
+     "D2:4",
+     "Bb1:3 A1:1",
+     "D2:4",
+     "Eb2:2 D2:2n",
+     "Bb1:4",
+     "A1:3 Bb1:1n"
+    ],
+    "chorus": [
+     "D4:2v F4:1v A4:1v",
+     "Ab4:3v F4:1",
+     "F4:1.5v E4:.5 Db4:2v",
+     "C#4:4v",
+     "D5:2v F5:1v E5:1",
+     "Eb5:4v",
+     "Db5:2v F5:2v",
+     "Eb5:4v"
+    ]
+   },
+   "keys": "block",
+   "pad": 0.25,
+   "lead_role": "none",
+   "level": 1,
+   "gestures": [
+    {
+     "kind": "boom"
+    },
+    {
+     "kind": "boom",
+     "bar": 4
+    },
+    {
+     "kind": "toll",
+     "note": "D2"
+    },
+    {
+     "kind": "toll",
+     "bar": 2,
+     "note": "D2"
+    },
+    {
+     "kind": "toll",
+     "bar": 4,
+     "note": "D2"
+    },
+    {
+     "kind": "toll",
+     "bar": 6,
+     "note": "D2"
+    },
+    {
+     "kind": "feedback",
+     "bar": 6,
+     "beats": 8,
+     "note": "D4"
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 3.5,
+     "beats": 0.5
+    }
+   ]
+  },
+  {
+   "name": "ash",
+   "chords": [
+    "Dm",
+    "Eb"
+   ],
+   "tempo": 0.7,
+   "drums": "none",
+   "fill": false,
+   "bass": "none",
+   "level": -8,
+   "lead_role": "sing",
+   "lead": [
+    "A5:1 F5:.5 E5:.5 D5:1 -:1",
+    "Eb5:3 -:1"
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "beats": 14,
+     "gain": 1.3
+    },
+    {
+     "kind": "toll",
+     "note": "D2"
+    },
+    {
+     "kind": "toll",
+     "bar": 1,
+     "beat": 2,
+     "note": "D2",
+     "gain": 0.8
+    },
+    {
+     "kind": "drone",
+     "beats": 8,
+     "note": "D2",
+     "gain": 0.6
+    }
+   ]
+  }
+ ],
+ "order": [
+  "threshold",
+  "procession",
+  "verse",
+  "chorus",
+  "verse",
+  "chorus",
+  "nursery",
+  "collapse",
+  "ash"
+ ]
+}

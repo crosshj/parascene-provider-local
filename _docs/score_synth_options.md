@@ -8,10 +8,12 @@ Score Synth turns an LLM-written score, or a user's ABC, into an MP3. This page 
 
 | | Status |
 |---|---|
-| Our own synth, mixer, ABC in and out, MP3 tags | **Built.** Uncommitted, never run on Blue |
+| Our own synth, mixer, ABC in and out, MP3 tags | **Built** |
 | SoundFont instruments mixed with our synth | **Built.** The LLM names an instrument for each part |
 | Choosing a SoundFont | **GeneralUser GS**, bundled in `custom_nodes/score_synth/soundfonts` |
 | Humanized timing, loudness and phrasing; real envelopes | **Built.** See `feel.py` |
+| Amps, pedals, gestures, written riffs, beats and basslines | **Built.** See `character.py` |
+| The menu the LLM picks from | **Built.** See `menu.py`. Not yet tried with the real LLM |
 | Everything else on this page | Not tried, unless marked |
 
 **Why GeneralUser GS:** it is small, allows commercial music, covers every General MIDI instrument, and is the only bank we have tested. Songs store instrument names, not preset numbers, so another bank can replace it later.
@@ -19,6 +21,19 @@ Score Synth turns an LLM-written score, or a user's ABC, into an MP3. This page 
 **Samples** are in the `parascene` repo's git-ignored `.output/score_synth_samples/`. `horizon` and `lofi` use our synth only. `horizon_hybrid`, `horizon_jrpg` and `lofi_hybrid` add GeneralUser GS. `old_mix/` has the same five before levelling, compression and widening.
 
 **ABC is the only score format that leaves Score Synth.** Its song JSON stays inside the workflow. The MIDI writer is kept but not connected.
+
+## How a request becomes a song
+
+There are no genre templates. A song is a mix of independent choices, so "goth reggae" is reggae's groove with goth's color.
+
+1. **The LLM chooses.** It writes a feeling, one strange idea and what to leave out, then picks a groove, bass, riffs, colors, character (dark, grit, space, worn), chords, and an energy for each section.
+2. **`menu.py` writes the parts** for those choices over the song's own chords. The seed varies kicks, ghost notes and phrase order, so two songs in one style differ.
+3. **The user's words outrank the LLM.** Named styles are recognised in the request. The last one named leads the groove; the others add their color. Everyday words such as "house" and "trap" only count when the sentence or the LLM agrees.
+4. **The user's tempo, key and ABC always win.**
+
+To add a style: add what is missing to `GROOVES`, `BASSLINES`, `RIFFS` or `COLORS`, name it in `GENRES`, and list it in the instructions (node 2 of `score_synth.json`). A test checks that the instructions and the menu match.
+
+`custom_nodes/score_synth/songs/` has hand-written scores for 13 styles. They set the standard for each sound and are not shown to the LLM, because small models copy examples.
 
 ## How sources combine
 

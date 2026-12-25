@@ -7,19 +7,17 @@ const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "score_synth.json"), "utf8"),
 );
 
-const DEFAULT_SECONDS = 90;
 const NODES = { request: "3", planner: "4", plan: "5", melodist: "7", render: "8" };
 
 /** What the first LLM pass is asked for. */
 function songRequest({ prompt, durationSeconds, bpm, musicKey, abc }) {
-  const seconds = durationSeconds || DEFAULT_SECONDS;
   const lines = [`SONG REQUEST: ${String(prompt ?? "").trim()}`];
   if (bpm) lines.push(`TEMPO: exactly ${bpm} BPM`);
   if (abc) {
     lines.push(
       "",
       "The melody and chords are already written, in the ABC below. Do not change them.",
-      "Plan only the arrangement: sounds, drums, guitar, bass, keys, pad and arp for each section.",
+      "Plan only the arrangement: feeling, groove, bass, color, character and sounds, then energy, riff, keys, pad and gestures for each section.",
       "Name your sections after the sections in the ABC. Still fill in \"chords\" with one bar per section.",
       "",
       abc,
@@ -27,6 +25,11 @@ function songRequest({ prompt, durationSeconds, bpm, musicKey, abc }) {
     return lines.join("\n");
   }
   if (musicKey) lines.push(`KEY: exactly ${musicKey}`);
+  const seconds = durationSeconds;
+  if (!seconds) {
+    lines.push('LENGTH: a full song of 2 to 3 minutes. List enough sections in "order" to fill it: verses, choruses and a bridge.');
+    return lines.join("\n");
+  }
   lines.push(
     bpm
       ? `LENGTH: about ${seconds} seconds, which is ${Math.max(4, Math.round((seconds * bpm) / 240))} bars of 4/4 in total, counting repeats`
@@ -50,7 +53,7 @@ function ScoreSynthText2AudioWorkflow(overrides = {}) {
   workflow[NODES.request].inputs.value = songRequest({ ...overrides, abc });
   Object.assign(workflow[NODES.plan].inputs, {
     style: String(overrides.prompt ?? "").trim(),
-    seconds: overrides.durationSeconds || DEFAULT_SECONDS,
+    seconds: overrides.durationSeconds || 0, // 0 = the song decides
     bpm: overrides.bpm || 0,
     key: overrides.musicKey || "",
     lead_sound: overrides.leadSound || "auto",

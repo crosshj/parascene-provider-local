@@ -63,6 +63,7 @@ SUSTAINED = SOLO | {"strings", "slow_strings", "synth_strings", "orchestra", "ch
 KITS = {
     "studio": (128, 0, "acoustic"), "room": (128, 8, "acoustic"), "power": (128, 16, "acoustic"),
     "808": (128, 25, "electronic"), "dance": (128, 26, "electronic"), "jazz": (128, 32, "acoustic"),
+    "breakbeat": (128, 0, "acoustic"),  # the studio kit, sped up and chopped: see character.breakbeat
     "brush": (128, 40, "acoustic"), "orchestral": (128, 48, "acoustic"),
 }
 
@@ -81,6 +82,7 @@ ALIASES = {
     "synth_pad": "supersaw", "pad": "supersaw", "plucked": "pluck", "penny_whistle": "tin_whistle",
 }
 KIT_ALIASES = {
+    "jungle": "breakbeat", "dnb": "breakbeat", "drum_and_bass": "breakbeat", "amen": "breakbeat", "breaks": "breakbeat",
     "rock": "power", "metal": "power", "live": "studio", "standard": "studio", "real": "studio", "pop": "studio", "trap": "808",
     "909": "dance", "house": "dance", "techno": "dance", "edm": "dance", "brushes": "brush", "orchestra": "orchestral",
     "cinematic": "orchestral", "epic": "orchestral", "timpani": "orchestral", "lo_fi": "lofi", "hiphop": "lofi",

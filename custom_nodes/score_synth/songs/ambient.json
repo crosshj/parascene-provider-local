@@ -1,0 +1,181 @@
+{
+ "title": "The Lake Forgets Your Name",
+ "genre": "Ambient",
+ "bpm": 54,
+ "key": "D lydian",
+ "feel": "natural",
+ "ending": "decay",
+ "character": {
+  "dark": 0.2,
+  "grit": 0,
+  "space": 1,
+  "unstable": 1
+ },
+ "sounds": {
+  "kit": "brush",
+  "pad": "warm_pad",
+  "lead": "piano",
+  "keys": "slow_strings"
+ },
+ "sections": [
+  {
+   "name": "still",
+   "chords": [
+    "Dmaj9",
+    "Dmaj9",
+    "Bm9",
+    "E"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "pad": 0.2,
+   "level": -3,
+   "lead": [
+    "-:2 F#5:2",
+    "C#5:4",
+    "-:1 A4:3",
+    "-:4"
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 0.6
+    },
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 0.6
+    },
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "D2",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "name": "light",
+   "chords": [
+    "Dmaj9",
+    "E",
+    "Bm9",
+    "Gmaj7",
+    "Dmaj9",
+    "E",
+    "Bm9",
+    "A"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "pad": 0.2,
+   "keys": "block",
+   "riff": {
+    "glass": [
+     "-:1 F#5:3r",
+     "-:4",
+     "-:2 D6:2r",
+     "-:4",
+     "-:1 A5:1r F#5:2r",
+     "-:4",
+     "-:3 C#6:1r",
+     "-:4"
+    ]
+   },
+   "lead": [
+    "-:4",
+    "G#4:1 B4:3",
+    "-:4",
+    "F#5:1.5 D5:2.5",
+    "-:4",
+    "B4:1 E5:3",
+    "-:4",
+    "C#5:4"
+   ],
+   "gestures": [
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 0.6
+    },
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "name": "last",
+   "chords": [
+    "Dmaj9",
+    "Dmaj9"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "pad": 0.15,
+   "level": -5,
+   "lead": [
+    "-:2 F#5:2",
+    "C#5:4"
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 10,
+     "gain": 0.6
+    },
+    {
+     "kind": "toll",
+     "bar": 1,
+     "beat": 2,
+     "note": "D3",
+     "gain": 0.35
+    }
+   ]
+  }
+ ],
+ "order": [
+  "still",
+  "light",
+  "last"
+ ],
+ "pedals": {
+  "lead": [
+   "delay",
+   "reverb"
+  ],
+  "glass": [
+   "delay",
+   "reverb"
+  ],
+  "keys": [
+   "reverb"
+  ],
+  "pad": [
+   "chorus"
+  ]
+ },
+ "mix": {
+  "lead": 0.8
+ }
+}

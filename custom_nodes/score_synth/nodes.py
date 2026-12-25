@@ -9,9 +9,10 @@ from .abc_io import apply_abc, read_abc, write_abc
 from .cover import draw_cover
 from .feel import amount, default_swing
 from .instruments import find_bank
+from .menu import cook
 from .melody import lead_request, merge_leads
 from .score import (
-    ScoreError, bar_seconds, extract_json, fit_length, lengthen, normalise,
+    ScoreError, bar_seconds, extract_json, fit_length, lengthen, natural_length, normalise,
     rekey, settle_key, timeline, to_json, total_bars,
 )
 from .tags import tag_mp3
@@ -61,15 +62,17 @@ def plan_song(text, seconds=0, bpm=0, key="", lead_sound=AUTO, abc="", seed=0, s
                 entry["shift"] = up
         if total_bars(song) * bar_seconds(song) > 300:
             raise ScoreError("The ABC is longer than 5 minutes at this tempo.")
-        return song
+        song["fit_octave"] = True  # the notes are the user's, so the player finds the instrument's octave
+        return cook(song, style, fixed_bpm=bool(bpm or read_abc(abc)["bpm"]), fixed_key=True)
     song = settle_key(song)
     if song["swing"] < .1:
         song["swing"] = default_swing(song["genre"], style)
-    if (seconds or 90) >= 60:
+    if not seconds or seconds >= 60:
         song = lengthen(song)
     if parse_key(key):
         song = rekey(song, parse_key(key))
-    return fit_length(song, seconds)
+    song = cook(song, style, fixed_bpm=bool(bpm), fixed_key=bool(parse_key(key)))  # sets the tempo, so it comes before the length
+    return fit_length(song, seconds or natural_length(song))
 
 
 def finish_song(plan, leads_text="", seed=0):
@@ -84,11 +87,11 @@ def finish_song(plan, leads_text="", seed=0):
 
 def package(song, cover_jpeg=None):
     """The ABC and the MP3 tags. ABC is the only score format that leaves this pack."""
-    step = bar_seconds(song)
-    chapters = [
-        (bar * step, (bar + len(section["chords"])) * step, name.replace("_", " ").title())
-        for bar, name, _shift, section in timeline(song)
-    ]
+    chapters, at = [], 0
+    for _bar, name, _shift, section in timeline(song):
+        end = at + len(section["chords"]) * bar_seconds(song) / section.get("tempo", 1)
+        chapters.append((at, end, name.replace("_", " ").title()))
+        at = end
     abc = write_abc(song)
     key = parse_key(song["key"]).transposed(song["order"][0].get("shift", 0))
     return abc, {
@@ -113,7 +116,7 @@ class ScoreSynthPlan:
             "required": {
                 "text": ("STRING", {"forceInput": True, "tooltip": "Song plan JSON from the language model."}),
                 "style": ("STRING", {"default": "", "multiline": True, "tooltip": "What the user asked for."}),
-                "seconds": ("INT", {"default": 0, "min": 0, "max": 300, "tooltip": "Target length. 0 = about 90 seconds."}),
+                "seconds": ("INT", {"default": 0, "min": 0, "max": 300, "tooltip": "Target length. 0 = a full song, as long as the plan makes it."}),
                 "bpm": ("INT", {"default": 0, "min": 0, "max": 220, "tooltip": "0 = let the language model choose."}),
                 "key": ("STRING", {"default": "", "tooltip": "Such as 'F#m'. Empty = let the language model choose."}),
                 "lead_sound": ((AUTO, "saw", "square", "soft", "pluck", "bell", "keys"),),

@@ -1,0 +1,227 @@
+{
+ "title": "Mannequin Weather",
+ "genre": "Art Pop",
+ "bpm": 96,
+ "key": "C#m",
+ "feel": "tight",
+ "ending": "decay",
+ "character": {
+  "dark": 0.4,
+  "grit": 0.6,
+  "space": 0.35,
+  "unstable": 0.35
+ },
+ "sounds": {
+  "kit": "studio",
+  "lead": "voice",
+  "keys": "harpsichord",
+  "pad": "tremolo_strings",
+  "harmony": "cello",
+  "bass": "synth"
+ },
+ "sections": [
+  {
+   "name": "clock",
+   "chords": [
+    "C#m",
+    "C#m",
+    "A",
+    "F#m"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "time": 0,
+   "comp": {
+    "keys": [
+     "9.4.5...4.5..4..5...",
+     "9.4.5...4.5..4..5.5."
+    ]
+   },
+   "beat": [
+    {
+     "kick": "8..5................",
+     "rim": "............6......."
+    }
+   ],
+   "level": -7
+  },
+  {
+   "name": "verse",
+   "chords": [
+    "C#m",
+    "C#m",
+    "A",
+    "F#m",
+    "C#m",
+    "C#m",
+    "A",
+    "G#"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "comp": {
+    "keys": [
+     "9.4.5...4.5..4..5...",
+     "9.4.5...4.5..4..5.5."
+    ]
+   },
+   "beat": [
+    {
+     "kick": "8..5......8..5......",
+     "rim": "......6.........6..."
+    }
+   ],
+   "lead": [
+    "-:1 G#4:1 A4:.5 G#4:1.5 E4:1",
+    "C#4:3 -:2",
+    "-:1 C#5:1 B4:.5 A4:1.5 E4:1",
+    "F#4:3 -:2",
+    "-:1 G#4:1 A4:.5 G#4:1.5 E4:1",
+    "C#4:2 D4:3",
+    "-:1 C#5:1 E5:.5 D#5:1.5 C#5:1",
+    "C5:4 -:1"
+   ],
+   "level": -5,
+   "gestures": [
+    {
+     "kind": "reverse",
+     "bar": 7,
+     "beat": 1,
+     "beats": 4,
+     "gain": 1.2
+    }
+   ]
+  },
+  {
+   "name": "chorus",
+   "chords": [
+    "C#m",
+    "D",
+    "C#m",
+    "A",
+    "C#m",
+    "D",
+    "A",
+    "G#"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "riff": {
+    "reese": [
+     "C#2:1.5 C#2:.5 C#2:1 G#1:1 B1:1g",
+     "D2:2.5 D2:.5m D1:2g",
+     "C#2:1.5 C#2:.5 C#2:1 G#1:1 B1:1g",
+     "A1:3 E2:1g A1:1g",
+     "C#2:1.5 C#2:.5 C#2:1 G#1:1 B1:1g",
+     "D2:2.5 D2:.5m D1:2g",
+     "A1:3 E2:1g A1:1g",
+     "G#1:4 C2:1g"
+    ]
+   },
+   "pad": 0.2,
+   "lead": [
+    "G#5:2 E5:1 C#5:2",
+    "A5:3 F#5:2",
+    "G#5:2 E5:1 B4:2",
+    "C#5:4 -:1",
+    "G#5:2 E5:1 C#5:2",
+    "A5:2 D6:3",
+    "C#6:3 B5:1 A5:1",
+    "G#5:4 -:1"
+   ],
+   "harmony": 0.4,
+   "beat": [
+    {
+     "kick": "9.....8...9.....7...",
+     "snare": "....9.......9...9...",
+     "tambourine": "6.4.6.4.6.4.6.4.6.4."
+    },
+    {
+     "kick": "9.....8...9.....7...",
+     "low_tom": "....9.......9...8.8.",
+     "tambourine": "6.4.6.4.6.4.6.4.6.4."
+    }
+   ],
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 4,
+     "beats": 1,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "undressed",
+   "chords": [
+    "A",
+    "E",
+    "D",
+    "C#m"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "tempo": 0.75,
+   "lead": [
+    "E5:2 C#5:3",
+    "B4:4 -:1",
+    "A4:2 F#4:3",
+    "G#4:4 -:1"
+   ],
+   "pad": 0.12,
+   "level": -7,
+   "gestures": [
+    {
+     "kind": "toll",
+     "bar": 0,
+     "beat": 0,
+     "note": "A2",
+     "gain": 0.4
+    },
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 20,
+     "gain": 1
+    }
+   ]
+  }
+ ],
+ "order": [
+  "clock",
+  "verse",
+  "chorus",
+  "verse",
+  "undressed",
+  "chorus"
+ ],
+ "time_signature": "5/4",
+ "pedals": {
+  "lead": [
+   "chorus",
+   "reverb"
+  ],
+  "reese": [
+   "fuzz"
+  ],
+  "keys": [
+   "tremolo"
+  ]
+ }
+}

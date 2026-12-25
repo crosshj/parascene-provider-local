@@ -79,6 +79,21 @@ class Repair(unittest.TestCase):
                 self.assertLessEqual(length, 300.01)
                 self.assertLess(abs(length - seconds), max(15, seconds * .15), (song["title"], seconds, length))
 
+    def test_trimming_keeps_the_verse_and_the_chorus(self):
+        order = ["intro", "verse", "pre_chorus", "chorus", "verse", "chorus", "bridge", "chorus", "outro"]
+        for bpm in range(60, 200, 10):
+            for bars in (1, 2):
+                plan = {"bpm": bpm, "key": "Am", "order": order, "sections": [
+                    {"name": n, "chords": ["Am", "F", "C", "G"] * bars, "lead_role": "none" if n in ("intro", "outro") else "sing"} for n in dict.fromkeys(order)]}
+                self.assertLessEqual({"verse", "chorus"}, set(nodes.plan_song(json.dumps(plan), 90)["sections"]), (bpm, bars))
+
+    def test_no_length_means_a_full_song(self):
+        for bpm in (60, 78, 100, 140, 200):
+            text = CHATTY.replace("78 BPM", str(bpm))
+            song = nodes.plan_song(text)
+            self.assertTrue(100 <= score.total_bars(song) * score.bar_seconds(song) <= 215, bpm)
+        self.assertLess(score.total_bars(nodes.plan_song(CHATTY, 45)) * score.bar_seconds(nodes.plan_song(CHATTY, 45)), 60)
+
     def test_bars_always_add_up(self):
         notes = score.parse_lead(["C5:1 D5:1", "E5:.5 F5:.5 G5:.5 A5:.5 B5:4", "nonsense", "C5:8 D5:8"], 4, 4)
         self.assertTrue(all(int(s // 4) == int((s + d - score.Fraction(1, 24)) // 4) for s, d, _ in notes))

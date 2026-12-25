@@ -9,6 +9,7 @@ import random
 import re
 from fractions import Fraction
 
+from .instruments import SAMPLED
 from .score import _tokens, chord_segments, lead_text, section_name
 from .theory import parse_chord, parse_key
 
@@ -17,6 +18,7 @@ SUNG = ((2,), (1.5, .5), (1, 1), (.5, .5, 1), (1, .5, .5), (.5, 1, .5), (-.5, .5
 SUNG_BARS = ((1.5, 1.5, 1), (3, .5, .5), (-1, .5, .5, 1, 1), (.5, .5, .5, 1.5, 1), (.5, 1, 1, 1.5), (2, 1.5, .5), (-.5, 1, .5, 2))
 SLOW = ((1.5, .25, .25), (.75, .25, 1), (1, .75, .25))  # extra detail when there is time for it
 RIFF = ((.5,) * 4, (.75, .75, .5), (.5, .25, .25, .5, .5), (-.5, .5, .5, .5), (.5, 1, .5), (.25, .25, .5, 1), (1, .5, .5))
+SPARSE_BARS = ((4,), (-1, 3), (-2, 2), (3, -1), (2.5, 1.5), (-1.5, 2.5), (1, 3))  # wide open songs
 SOLO = ((.25,) * 8, (.5, .25, .25, .5, .25, .25), (.25, .25, .5, .25, .25, .5), (1, .25, .25, .25, .25), (1.5, .25, .25), (.5,) * 4)
 
 # Lowest and highest note by kind of section, so sections contrast. The chorus sits on top.
@@ -28,13 +30,28 @@ def lead_sections(song):
     return [n for n, s in song["sections"].items() if s["lead_role"] != "none" and not s["lead"]]
 
 
-def note_range(name, role):
-    return next(((low, high) for word, low, high in RANGES if word in name), (69, 88) if role == "solo" else (67, 81))
+def note_range(name, role, song=None):
+    low, high = next(((low, high) for word, low, high in RANGES if word in name), (69, 88) if role == "solo" else (67, 81))
+    if song and song.get("character") and not song.get("fit_octave"):  # these melodies are played where they are written
+        lead = song["sounds"]["lead"]
+        move = (12 * SAMPLED[lead][3] if lead in SAMPLED else 0) - round(9 * trait(song, "dark"))
+        low, high = low + move, high + move
+    return low, high
+
+
+def trait(song, name):
+    return song.get("character", {}).get(name, 0)
+
+
+def sparse(song):
+    return trait(song, "space") >= .75 and trait(song, "grit") < .5 and song["beats"] == 4
 
 
 # ---------- rhythm ----------
 
-def _bar(rng, role, beats, bpm):
+def _bar(rng, role, beats, bpm, wide=False):
+    if wide and role == "sing" and rng.random() < .75:
+        return rng.choice(SPARSE_BARS)
     cells = {"riff": RIFF, "solo": SOLO if bpm < 150 else RIFF + SOLO[3:]}.get(role) or SUNG + (SLOW if bpm < 85 else ())
     if role == "sing" and beats == 4 and rng.random() < .45:
         return rng.choice(SUNG_BARS)
@@ -61,7 +78,7 @@ def plan_rhythms(song):
 
     def fresh(role):
         for _ in range(30):
-            bar = _bar(rng, role, song["beats"], song["bpm"])
+            bar = _bar(rng, role, song["beats"], song["bpm"], sparse(song))
             if bar not in used and any(v > 0 for v in bar):
                 break
         used.add(bar)
@@ -82,6 +99,16 @@ def plan_rhythms(song):
 
 # ---------- asking ----------
 
+def mood_lines(song):
+    lines = [f"MOOD: {song['mood']}"] if song.get("mood") else []
+    if trait(song, "dark") >= .6:
+        lines.append("This song is dark. Do not write a cheerful tune. Lean on the b2, b3, b5 and b6 of the key, let notes rub a semitone "
+                     "against the chord, fall more than you climb, and end phrases unresolved.")
+    if sparse(song):
+        lines.append("Leave the notes room. Each one should feel chosen.")
+    return lines
+
+
 def lead_request(song, style=""):
     """The second LLM request: how many notes each bar needs, over which chords."""
     key, rhythms = parse_key(song["key"]), plan_rhythms(song)
@@ -90,13 +117,14 @@ def lead_request(song, style=""):
         f"STYLE: {re.sub(chr(10), ' ', style).strip()[:600]}",
         f"KEY: {key.label}. Scale notes: {' '.join(key.names[pc] for pc in sorted(key.scale, key=lambda p: (p - key.tonic) % 12))}",
         f"TEMPO: {song['bpm']} BPM",
+        *mood_lines(song),
         "",
         "Write one string for every numbered bar below, with exactly the number of notes it asks for.",
         "The numbers in brackets are the lengths of those notes in beats. Do not write lengths yourself.",
     ]
     for name, bars in rhythms.items():
         section = song["sections"][name]
-        low, high = note_range(name, section["lead_role"])
+        low, high = note_range(name, section["lead_role"], song)
         lines += ["", f"[{name}] {len(bars)} bars, part: {section['lead_role']}, between {key.note_name(low)} and {key.note_name(high)}"]
         for i, (chords, rhythm) in enumerate(zip(section["chords"], bars), 1):
             shown = ", ".join(
@@ -144,7 +172,7 @@ def _invent(count, bar, contour, previous, key):
     return out
 
 
-def _settle(pitches, starts, lengths, segments, key, low, high, previous):
+def _settle(pitches, starts, lengths, segments, key, low, high, previous, tense=False):
     """Keep the notes in range, singable and in tune with the chord."""
     out = []
     for pitch, start, length in zip(pitches, starts, lengths):
@@ -160,7 +188,9 @@ def _settle(pitches, starts, lengths, segments, key, low, high, previous):
         tones = set(_chord_at(segments, start).pitch_classes)
         beat = start.denominator == 1 and length >= 1
         first = start == starts[0]
-        if pitch % 12 not in tones:
+        if tense and pitch % 12 in key.scale and start != 0:
+            pass  # dark songs may lean on a wrong note
+        elif pitch % 12 not in tones:
             if (first and length >= 1) or length >= 2:
                 pitch = _nearest(pitch, tones)  # the notes you hear most belong to the chord
             elif pitch % 12 not in key.scale and length >= Fraction(1, 2):
@@ -196,7 +226,7 @@ def merge_leads(song, raw, seed=0):
         segments = chord_segments(section, beats)
         rng = random.Random(f"{seed}:{name}")
         contour = [rng.choice((-2, -1, -1, 1, 1, 2)) for _ in range(16)]
-        low, high = note_range(name, section["lead_role"])
+        low, high = note_range(name, section["lead_role"], song)
         given = [[kind for kind, _length in _tokens(" ".join(map(str, bar)) if isinstance(bar, list) else bar)
                   if isinstance(kind, int)] for bar in found.get(name, [])]
         if sum(map(bool, given)) < min(2, len(rhythms)):
@@ -215,7 +245,7 @@ def merge_leads(song, raw, seed=0):
             pitches = given[bar] if bar < len(given) else []
             pitches = _fit_count(pitches, len(starts), key) if pitches else \
                 _invent(len(starts), bar, contour, previous or (low + high) // 2, key)
-            settle = lambda p: _settle(p, starts, lengths, segments, key, low, high, previous)
+            settle = lambda p: _settle(p, starts, lengths, segments, key, low, high, previous, trait(song, "dark") >= .6)
             pitches = settle(pitches)
             echo = bar % 8 in (4, 5) and pitches == before[bar - 4]  # bars 5-6 may repeat bars 1-2
             plain = pitches

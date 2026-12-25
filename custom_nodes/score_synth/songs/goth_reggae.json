@@ -1,0 +1,324 @@
+{
+ "title": "Bats Over Kingston",
+ "genre": "Goth Reggae",
+ "bpm": 70,
+ "key": "Dm",
+ "feel": "loose",
+ "ending": "decay",
+ "character": {
+  "dark": 0.9,
+  "grit": 0.3,
+  "space": 0.9,
+  "unstable": 0.5
+ },
+ "sounds": {
+  "kit": "studio",
+  "bass": "finger_bass",
+  "guitar": "clean_guitar",
+  "keys": "church_organ",
+  "pad": "choir"
+ },
+ "pedals": {
+  "guitar": [
+   "chorus",
+   "flanger",
+   "delay",
+   "reverb"
+  ],
+  "keys": [
+   "chorus",
+   "reverb"
+  ],
+  "bass": [
+   "chorus"
+  ],
+  "chorus": [
+   "flanger",
+   "delay",
+   "reverb"
+  ]
+ },
+ "mix": {
+  "bass": 1.3,
+  "guitar": 0.8,
+  "drums": 0.9
+ },
+ "sections": [
+  {
+   "name": "threshold",
+   "chords": [
+    "Dm",
+    "Dm"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "level": -7,
+   "gestures": [
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 10,
+     "gain": 1
+    },
+    {
+     "kind": "toll",
+     "bar": 0,
+     "beat": 0,
+     "note": "D2",
+     "gain": 1
+    },
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 8,
+     "note": "D2",
+     "gain": 0.6
+    },
+    {
+     "kind": "reverse",
+     "bar": 1,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.4
+    }
+   ]
+  },
+  {
+   "name": "groove",
+   "chords": [
+    "Dm",
+    "Eb",
+    "Dm",
+    "Bbm",
+    "Dm",
+    "Eb",
+    "Dm",
+    "A"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "bass_line": [
+    "D2:1 -:.5 D2:.5 F2:.5 E2:.5 Eb2:1",
+    "-:1 Eb2:.5 F2:.5 Eb2:.5 D2:.5 C#2:1",
+    "D2:1 -:.5 D2:.5 F2:.5 Ab2:.5 A2:1",
+    "-:1 Bb1:.5 Db2:.5 Bb1:.5 A1:1.5"
+   ],
+   "comp": {
+    "guitar": [
+     "....9.......9...",
+     "....9.......9.5."
+    ],
+    "keys": [
+     "..5.6.5...5.6.5.",
+     "..5.6.5...5.6.5."
+    ]
+   },
+   "beat": [
+    {
+     "kick": "........9.......",
+     "rim": "........9.......",
+     "hat": "6.4.6.4.6.4.6.44"
+    },
+    {
+     "kick": "........9.......",
+     "rim": "........9..4..5.",
+     "hat": "6.4.6.4.6.4.6.4.",
+     "open": "..............5."
+    }
+   ],
+   "level": -2,
+   "gestures": [
+    {
+     "kind": "toll",
+     "bar": 0,
+     "beat": 0,
+     "note": "D2",
+     "gain": 0.6
+    },
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "tune",
+   "chords": [
+    "Dm",
+    "Eb",
+    "Dm",
+    "Bbm",
+    "Dm",
+    "Eb",
+    "Dm",
+    "A"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "bass_line": [
+    "D2:1 -:.5 D2:.5 F2:.5 E2:.5 Eb2:1",
+    "-:1 Eb2:.5 F2:.5 Eb2:.5 D2:.5 C#2:1",
+    "D2:1 -:.5 D2:.5 F2:.5 Ab2:.5 A2:1",
+    "-:1 Bb1:.5 Db2:.5 Bb1:.5 A1:1.5"
+   ],
+   "comp": {
+    "guitar": [
+     "....9.......9...",
+     "....9.......9.5."
+    ],
+    "keys": [
+     "..5.6.5...5.6.5.",
+     "..5.6.5...5.6.5."
+    ]
+   },
+   "beat": [
+    {
+     "kick": "........9.......",
+     "rim": "........9.......",
+     "hat": "6.4.6.4.6.4.6.44"
+    },
+    {
+     "kick": "........9.......",
+     "rim": "........9..4..5.",
+     "hat": "6.4.6.4.6.4.6.4.",
+     "open": "..............5."
+    }
+   ],
+   "pad": 0.15,
+   "riff": {
+    "chorus": [
+     "-:1 A4:1v F4:2v",
+     "Eb4:3v D4:1",
+     "-:1 D4:1 F4:2v",
+     "Db4:4v",
+     "-:1 A4:1v Bb4:2v",
+     "G4:3v Eb4:1",
+     "F4:2v E4:1 D4:1",
+     "C#4:4v"
+    ]
+   },
+   "gestures": [
+    {
+     "kind": "toll",
+     "bar": 4,
+     "beat": 0,
+     "note": "D2",
+     "gain": 0.6
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 2.5,
+     "beats": 1.5,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "dub",
+   "chords": [
+    "Dm",
+    "Eb",
+    "Dm",
+    "Bbm",
+    "Dm",
+    "Eb",
+    "Dm",
+    "A"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "bass_line": [
+    "D2:1 -:.5 D2:.5 F2:.5 E2:.5 Eb2:1",
+    "-:1 Eb2:.5 F2:.5 Eb2:.5 D2:.5 C#2:1",
+    "D2:1 -:.5 D2:.5 F2:.5 Ab2:.5 A2:1",
+    "-:1 Bb1:.5 Db2:.5 Bb1:.5 A1:1.5"
+   ],
+   "comp": {
+    "guitar": [
+     "....9...........",
+     "................"
+    ],
+    "keys": [
+     "................",
+     "............9..."
+    ]
+   },
+   "beat": [
+    {
+     "kick": "........9.......",
+     "snare": "........9......."
+    },
+    {
+     "kick": "........9.......",
+     "rim": "........9..t....",
+     "hat": "..........5.6.7."
+    }
+   ],
+   "pad": 0.1,
+   "level": -2,
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "boom",
+     "bar": 4,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "toll",
+     "bar": 0,
+     "beat": 0,
+     "note": "D2",
+     "gain": 1
+    },
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 1
+    },
+    {
+     "kind": "feedback",
+     "bar": 5,
+     "beat": 0,
+     "beats": 6,
+     "note": "D4",
+     "gain": 0.5
+    },
+    {
+     "kind": "reverse",
+     "bar": 7,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.5
+    }
+   ]
+  }
+ ],
+ "order": [
+  "threshold",
+  "groove",
+  "tune",
+  "dub",
+  "tune"
+ ]
+}

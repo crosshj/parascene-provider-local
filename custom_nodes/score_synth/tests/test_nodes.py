@@ -63,7 +63,7 @@ class Nodes(unittest.TestCase):
         self.assertEqual(saved, {"filename": "ScoreSynth_00001_.mp3", "subfolder": "audio", "type": "output"})
         with av.open(str(Path(self.folder.name) / saved["filename"])) as mp3:
             tags = {k.lower(): v for k, v in mp3.metadata.items()}
-            self.assertEqual((tags["title"], tags["artist"], tags["genre"], tags["tbpm"]), ("Rain on Glass", "Parascene", "Lo-fi", "78"))
+            self.assertEqual((tags["title"], tags["artist"], tags["genre"], tags["tbpm"]), ("Rain on Glass", "Parascene", "Lo-fi", "156"))  # the graph's request says metal
             self.assertEqual(len(mp3.streams.video), 1)  # the cover
             self.assertGreater(mp3.duration / 1e6, 60)
         self.assertEqual([file.name for file in Path(self.folder.name).iterdir()], ["ScoreSynth_00001_.mp3"])

@@ -1,0 +1,403 @@
+{
+ "title": "Third Eye, Second Floor",
+ "genre": "Acid Jazz",
+ "bpm": 94,
+ "key": "E dorian",
+ "feel": "loose",
+ "ending": "decay",
+ "character": {
+  "dark": 0.5,
+  "grit": 0.4,
+  "space": 0.6,
+  "unstable": 0.7
+ },
+ "sounds": {
+  "kit": "breakbeat",
+  "bass": "finger_bass",
+  "guitar": "clavinet",
+  "keys": "tine_piano",
+  "lead": "muted_trumpet",
+  "pad": "glass_pad",
+  "arp": "sitar"
+ },
+ "sections": [
+  {
+   "name": "smoke",
+   "chords": [
+    "Em9",
+    "Em9",
+    "Fmaj7",
+    "Em9"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "bass_line": [
+    "E1:.75 E2:.25m -:.5 D2:.25 E2:.25 G2:.5 -:.5 Bb1:.5 B1:.5",
+    "E1:.75 E2:.25m -:.5 B1:.25 D2:.25 E2:.5 -:1 D2:.25 Eb2:.25"
+   ],
+   "comp": {
+    "keys": [
+     "..7-----........",
+     "......6-..5-----"
+    ]
+   },
+   "level": -6,
+   "gestures": [
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1.3
+    },
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "E2",
+     "gain": 0.45
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.5
+    }
+   ]
+  },
+  {
+   "name": "groove",
+   "chords": [
+    "Em9",
+    "Em9",
+    "Fmaj7",
+    "Em9",
+    "Em9",
+    "Em9",
+    "Fmaj7",
+    "Em9"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "bass_line": [
+    "E1:.75 E2:.25m -:.5 D2:.25 E2:.25 G2:.5 -:.5 Bb1:.5 B1:.5",
+    "E1:.75 E2:.25m -:.5 B1:.25 D2:.25 E2:.5 -:1 D2:.25 Eb2:.25"
+   ],
+   "beat": [
+    {
+     "kick": "9.....5.9.......",
+     "snare": "....9..2.2..9..2",
+     "hat": "7.4.7.4.7.4.7.44"
+    },
+    {
+     "kick": "9..5......9..5..",
+     "snare": "....9..3.3..9.2.",
+     "hat": "7.4.7.4.7.4.7...",
+     "open": "..............6."
+    }
+   ],
+   "comp": {
+    "keys": [
+     "..7-----........",
+     "......6-..5-----"
+    ],
+    "guitar": [
+     "...5..56...5.6.5",
+     "..5..5.6...5..56"
+    ]
+   },
+   "gestures": [
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 1
+    }
+   ],
+   "lead": [
+    "-:4",
+    "-:1.5 B4:.5 D5:.25 E5:1.75",
+    "-:4",
+    "-:.5 G5:.25 F#5:.25 E5:.5 Bb4:2 -:.5",
+    "-:4",
+    "A4:.25 B4:2.75 -:1",
+    "-:2 C5:.5 B4:.5 A4:1",
+    "E4:2.5 -:1.5"
+   ]
+  },
+  {
+   "name": "under",
+   "chords": [
+    "Cm9",
+    "Cm9",
+    "Em9",
+    "Em9",
+    "Cm9",
+    "Cm9",
+    "Fmaj7",
+    "Fmaj7"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "bass_line": [
+    "C2:.75 C3:.25m -:.5 Bb1:.25 C2:.25 Eb2:.5 -:.5 F#1:.5 G1:.5",
+    "C2:.75 C3:.25m -:.5 G1:.25 Bb1:.25 C2:.5 -:1 D2:.25 Eb2:.25",
+    "E1:.75 E2:.25m -:.5 D2:.25 E2:.25 G2:.5 -:.5 Bb1:.5 B1:.5",
+    "E1:.75 E2:.25m -:.5 B1:.25 D2:.25 E2:.5 -:1 D2:.25 Eb2:.25",
+    "C2:.75 C3:.25m -:.5 Bb1:.25 C2:.25 Eb2:.5 -:.5 F#1:.5 G1:.5",
+    "C2:.75 C3:.25m -:.5 G1:.25 Bb1:.25 C2:.5 -:1 D2:.25 Eb2:.25",
+    "F1:.75 F2:.25m -:.5 E2:.25 F2:.25 A2:.5 -:.5 B1:.5 C2:.5",
+    "F1:.75 F2:.25m -:.5 E2:.25 F2:.25 A2:.5 -:.5 B1:.5 C2:.5"
+   ],
+   "beat": [
+    {
+     "kick": "9.....5.9.......",
+     "snare": "....9..2.2..9..2",
+     "hat": "7.4.7.4.7.4.7.44"
+    },
+    {
+     "kick": "9..5......9..5..",
+     "snare": "....9..3.3..9.2.",
+     "hat": "7.4.7.4.7.4.7...",
+     "open": "..............6."
+    }
+   ],
+   "pad": 0.18,
+   "riff": {
+    "acid": [
+     "C3:.25m G3:.25m C3:.25 Bb3:.25g G3:.25m C3:.25 -:.25 Eb4:.25g C3:.25m C3:.25 F#3:.25m Bb3:.25g G3:.5 -:.5",
+     "C3:.25 -:.25 C4:.25g Eb4:.25m Bb3:.25 G3:.25m G3:.25 -:.25 C3:.25m F3:.25g C3:.25 -:.25 C3:.25m G3:.25 F#3:.25m Bb3:.25g",
+     "E3:.25m G3:.25m E3:.25 Bb3:.25g A3:.25m E3:.25 -:.25 D4:.25g E3:.25m E3:.25 G3:.25m Bb3:.25g B3:.5 -:.5",
+     "E3:.25 -:.25 E4:.25g D4:.25m Bb3:.25 A3:.25m G3:.25 -:.25 E3:.25m F3:.25g E3:.25 -:.25 E3:.25m G3:.25 A3:.25m Bb3:.25g"
+    ]
+   },
+   "comp": {
+    "keys": [
+     "..7-----........",
+     "......6-..5-----"
+    ]
+   },
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "feedback",
+     "bar": 5,
+     "beat": 0,
+     "beats": 8,
+     "note": "G4",
+     "gain": 0.4
+    },
+    {
+     "kind": "reverse",
+     "bar": 7,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.5
+    }
+   ]
+  },
+  {
+   "name": "float",
+   "chords": [
+    "Em9",
+    "F#m7",
+    "Fmaj7",
+    "Em9"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "tempo": 0.7,
+   "bass_line": [
+    "E1:3 B1:1",
+    "F#1:4",
+    "F1:3 C2:1",
+    "E1:4"
+   ],
+   "beat": [
+    {
+     "kick": "9.........7.....",
+     "rim": "....6..3.....6..",
+     "shaker": "5353535353535353"
+    }
+   ],
+   "pad": 0.22,
+   "comp": {
+    "keys": [
+     "9---------------"
+    ]
+   },
+   "level": -4,
+   "lead": [
+    "-:1 F#5:3",
+    "E5:1 C#5:3",
+    "-:1 B4:1.5 A4:1.5",
+    "G4:4"
+   ],
+   "gestures": [
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "E2",
+     "gain": 0.6
+    },
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1.3
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 0,
+     "beats": 3.5,
+     "gain": 1.8
+    },
+    {
+     "kind": "stop",
+     "bar": 3,
+     "beat": 3.5,
+     "beats": 0.5,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "gone",
+   "chords": [
+    "Em9",
+    "Em9",
+    "Fmaj7",
+    "Em9",
+    "Em9",
+    "Em9",
+    "Fmaj7",
+    "Em9"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "bass_line": [
+    "E1:.75 E2:.25m -:.5 D2:.25 E2:.25 G2:.5 -:.5 Bb1:.5 B1:.5",
+    "E1:.75 E2:.25m -:.5 B1:.25 D2:.25 E2:.5 -:1 D2:.25 Eb2:.25"
+   ],
+   "beat": [
+    {
+     "kick": "9.....5.9.......",
+     "snare": "....9..2.2..9..2",
+     "hat": "7.4.7.4.7.4.7.44"
+    },
+    {
+     "kick": "9..5......9..5..",
+     "snare": "....9..3.3..9.2.",
+     "hat": "7.4.7.4.7.4.7...",
+     "open": "..............6."
+    }
+   ],
+   "pad": 0.12,
+   "riff": {
+    "acid": [
+     "E3:.25m G3:.25m E3:.25 Bb3:.25g A3:.25m E3:.25 -:.25 D4:.25g E3:.25m E3:.25 G3:.25m Bb3:.25g B3:.5 -:.5",
+     "E3:.25 -:.25 E4:.25g D4:.25m Bb3:.25 A3:.25m G3:.25 -:.25 E3:.25m F3:.25g E3:.25 -:.25 E3:.25m G3:.25 A3:.25m Bb3:.25g"
+    ]
+   },
+   "comp": {
+    "keys": [
+     "..7-----........",
+     "......6-..5-----"
+    ],
+    "guitar": [
+     "...5..56...5.6.5",
+     "..5..5.6...5..56"
+    ]
+   },
+   "crashes": [
+    0
+   ],
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "scrape",
+     "bar": 3,
+     "beat": 2,
+     "beats": 2,
+     "gain": 0.6
+    }
+   ],
+   "lead": [
+    "E5:.25 G5:.25 A5:.25 Bb5:1.75 -:1.5",
+    "A5:.25 G5:.25 E5:2 -:1.5",
+    "-:4",
+    "C6:.5 B5:2.5 -:1",
+    "-:1 E5:.25 F5:.25 E5:1.5 -:1",
+    "-:4",
+    "A5:.75 G#5:.25 G5:.5 E5:1.5 -:1",
+    "B4:4"
+   ]
+  }
+ ],
+ "order": [
+  "smoke",
+  "groove",
+  "under",
+  "float",
+  "gone",
+  "smoke"
+ ],
+ "swing": 0.3,
+ "pedals": {
+  "keys": [
+   "phaser",
+   "tremolo",
+   "delay"
+  ],
+  "guitar": [
+   "wah",
+   "delay"
+  ],
+  "lead": [
+   "delay",
+   "reverb"
+  ],
+  "acid": [
+   "phaser",
+   "delay"
+  ],
+  "pad": [
+   "phaser"
+  ]
+ },
+ "mix": {
+  "bass": 0.85,
+  "guitar": 0.55,
+  "lead": 0.7,
+  "drums": 1.3,
+  "keys": 2,
+  "acid": 1.6
+ }
+}

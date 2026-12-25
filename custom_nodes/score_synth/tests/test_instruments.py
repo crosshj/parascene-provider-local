@@ -45,12 +45,12 @@ def pitch(audio):
 class Names(unittest.TestCase):
     def test_every_name_in_the_llm_instructions_exists(self):
         text = json.loads(GRAPH.read_text())["2"]["inputs"]["value"]
-        block = text[text.index("SOUNDS\n"):text.index("CHOOSING")]
+        block = text[text.index("SOUNDS\n"):text.index("MIXING STYLES")]
         lists = {}
         for line in block.splitlines():
             found = re.match(r" (\w+)(?: \([^)]*\))?: (.+)", line)
             if found and "any instrument" not in line:
-                names = re.sub(r"\([^)]*\)|or for strum and pick:", "", found[2])
+                names = re.sub(r"\([^)]*\)", "", found[2])
                 lists[found[1]] = [n.strip() for n in names.split(",") if n.strip()]
         self.assertEqual(set(instruments.OWN) - set(lists), {"lead", "harmony", "arp"})
         for group, names in lists.items():

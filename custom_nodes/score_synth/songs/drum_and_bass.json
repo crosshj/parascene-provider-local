@@ -1,0 +1,312 @@
+{
+ "title": "Night Bus to Nowhere",
+ "genre": "Dark Drum and Bass",
+ "bpm": 174,
+ "key": "Fm",
+ "feel": "tight",
+ "ending": "decay",
+ "character": {
+  "dark": 0.8,
+  "grit": 0.6,
+  "space": 0.4,
+  "pump": 0.55
+ },
+ "sounds": {
+  "kit": "breakbeat",
+  "lead": "voice",
+  "pad": "slow_strings",
+  "keys": "tine_piano"
+ },
+ "sections": [
+  {
+   "name": "mist",
+   "chords": [
+    "Fm9",
+    "Fm9",
+    "Dbmaj7",
+    "Dbmaj7",
+    "Fm9",
+    "Fm9",
+    "Dbmaj7",
+    "C"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "pad": 0.2,
+   "level": -7,
+   "lead": [
+    "C5:4",
+    "~:2 Ab4:2",
+    "F4:4",
+    "-:4",
+    "C5:4",
+    "~:2 Eb5:2",
+    "Db5:4",
+    "-:4"
+   ],
+   "beat": [
+    {
+     "ride": "6...6...6...6..."
+    }
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 1
+    },
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 1
+    },
+    {
+     "kind": "reverse",
+     "bar": 6,
+     "beat": 0,
+     "beats": 8,
+     "gain": 1.8
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 3,
+     "beats": 1,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "drop",
+   "chords": [
+    "Fm",
+    "Fm",
+    "Dbmaj7",
+    "C",
+    "Fm",
+    "Fm",
+    "Dbmaj7",
+    "C"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "riff": {
+    "reese": [
+     "F1:2.5 F1:.5m Ab1:1g",
+     "F1:1.5 Gb1:1.5g F1:1g",
+     "Db1:2.5 Db1:.5m F1:1g",
+     "C1:1.5 Eb1:.5g E1:1g C1:1g"
+    ]
+   },
+   "beat": [
+    {
+     "kick": "9.........9.....",
+     "snare": "....9..2.3..9...",
+     "hat": "7.4.7.4.7.4.7.4."
+    },
+    {
+     "kick": "9.8.......9.....",
+     "snare": "....9..3.2..9..3",
+     "hat": "7.4.7.4.7.4.7.4."
+    },
+    {
+     "kick": "9.........9.....",
+     "snare": "....9..2.3..9...",
+     "hat": "7.4.7.4.7.4.7.44"
+    },
+    {
+     "kick": "9.8.......9.....",
+     "snare": "....9..3.3....9.",
+     "hat": "7.4.7.4.7.4.7...",
+     "open": "..............6."
+    }
+   ],
+   "crashes": [
+    0
+   ],
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 3.5,
+     "beats": 0.5,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "drop_two",
+   "chords": [
+    "Fm",
+    "Gb",
+    "Dbmaj7",
+    "C",
+    "Fm",
+    "Gb",
+    "Dbmaj7",
+    "C"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "riff": {
+    "reese": [
+     "F1:2.5 F1:.5m Ab1:1g",
+     "F1:1.5 Gb1:1.5g F1:1g",
+     "Db1:2.5 Db1:.5m F1:1g",
+     "C1:1.5 Eb1:.5g E1:1g C1:1g"
+    ],
+    "glass": [
+     "C5:.75 Ab4:.75 F4:.5 -:2",
+     "-:1 Db5:.75 Bb4:.75 Gb4:.5 -:1",
+     "C5:.75 Ab4:.75 F4:.5 -:2",
+     "-:1 G4:.75 Bb4:.75 E4:1.5"
+    ]
+   },
+   "pad": 0.15,
+   "beat": [
+    {
+     "kick": "9.........9.....",
+     "snare": "....9..2.3..9...",
+     "hat": "7.4.7.4.7.4.7.4.",
+     "ride": "6...6...6...6..."
+    },
+    {
+     "kick": "9.8.......9.....",
+     "snare": "....9..3.2..9..3",
+     "hat": "7.4.7.4.7.4.7.4.",
+     "ride": "6...6...6...6..."
+    },
+    {
+     "kick": "9.........9.....",
+     "snare": "....9..2.3..9...",
+     "hat": "7.4.7.4.7.4.7.44",
+     "ride": "6...6...6...6..."
+    },
+    {
+     "kick": "9.8.......9.....",
+     "snare": "....9..3.3..7.rr",
+     "hat": "7.4.7.4.7.4.7..."
+    }
+   ],
+   "crashes": [
+    0,
+    4
+   ]
+  },
+  {
+   "name": "sink",
+   "chords": [
+    "Fm9",
+    "Fm9",
+    "Dbmaj7",
+    "C"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "tempo": 0.5,
+   "pad": 0.22,
+   "level": -7,
+   "comp": {
+    "keys": [
+     "9-------------..",
+     "6-----..5-------"
+    ]
+   },
+   "lead": [
+    "C5:3 Bb4:1",
+    "Ab4:4",
+    "F4:3 Ab4:1",
+    "E4:4"
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1
+    },
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "F1",
+     "gain": 0.7
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 0,
+     "beats": 3.5,
+     "gain": 1.8
+    },
+    {
+     "kind": "stop",
+     "bar": 3,
+     "beat": 3.5,
+     "beats": 0.5,
+     "gain": 1
+    }
+   ]
+  }
+ ],
+ "order": [
+  "mist",
+  "drop",
+  "drop_two",
+  "sink",
+  "drop",
+  "drop_two"
+ ],
+ "pedals": {
+  "reese": [
+   "phaser",
+   "flanger"
+  ],
+  "glass": [
+   "phaser",
+   "chorus",
+   "delay",
+   "reverb"
+  ],
+  "lead": [
+   "chorus",
+   "delay",
+   "reverb"
+  ],
+  "pad": [
+   "phaser",
+   "chorus"
+  ],
+  "keys": [
+   "tremolo",
+   "delay",
+   "reverb"
+  ]
+ },
+ "mix": {
+  "lead": 0.6,
+  "pad": 0.7,
+  "drums": 1.4,
+  "guitar": 0.6
+ }
+}

@@ -5,9 +5,19 @@ A song is plain data:
   title, genre, bpm, key, beats (per bar), swing 0-1, ending
   sounds   {"lead", "harmony", "arp", "bass", "keys", "pad", "guitar", "kit"}: names from instruments.py
   feel     how human the playing is: auto (from the kit), tight, natural or loose
-  mix      {bus: multiplier}
+  mix      {part or guitar tone: multiplier}
   sections {name: {chords, drums, guitar, bass, keys, pad, arp, lead, ...}}
   order    [{"section": name, "shift": semitones}, ...]
+
+Optional, for songs with an edge (see character.py):
+
+  character {"dark", "grit", "space", "unstable"}: 0-1 each. With it, melodies stay in the octave they are written in
+  pedals    {part or guitar tone: ["fuzz", "wah", "phaser", "chorus", "flanger", "tremolo", "delay", "reverb"]}
+  pick      choices from menu.py, here and in sections, that `menu.cook` turns into the parts below
+  mood      one sentence for whoever writes the melodies
+  sections  energy 0-10, riff {guitar tone: [one string per bar]}, bass_line [one string per bar], tempo (multiplies bpm),
+            beat [one {drum: steps} per bar, repeating], comp {"keys" or "guitar": [steps per bar, repeating]},
+            level (dB), gestures [{"kind", "bar", "beat", "beats", "note", "gain"}]
 
 `chords` has one string per bar; "C G" splits the bar evenly. Each part is one
 value for the section, or a list with one value per bar.
@@ -18,20 +28,26 @@ import random
 import re
 from fractions import Fraction
 
+from .character import DRUMS as DRUM_NAMES
+from .character import GESTURES, PEDALS, TONES, TRAITS, parse_riff, shift_riff
 from .feel import FEELS
+from .menu import SECTION_FIELDS, SONG_FIELDS, picks
 from .instruments import OWN, pick
 from .theory import NOTE_RE, Key, diatonic_chord, note_to_midi, parse_chord, parse_key, rekey_chord
 
 MIN_BPM, MAX_BPM = 50, 220
-MIN_SECONDS, MAX_SECONDS, DEFAULT_SECONDS = 15, 300, 90
+MIN_SECONDS, MAX_SECONDS, DEFAULT_SECONDS = 15, 300, 150
+FULL_SONG = 120, 210  # seconds, when the user sets no length
 MAX_SECTION_BARS = 32
 GRID = 24  # smallest time step: 1/24 beat, which fits 32nds and triplets
 
-DRUMS = ("none", "half", "rock", "drive", "blast", "four", "boombap", "trap", "break", "soft", "build")
+DRUMS = ("none", "half", "rock", "drive", "blast", "four", "boombap", "trap", "break", "soft", "build",
+         "hammer", "double", "slam", "doom", "tribal", "machine")
 GUITAR = ("none", "sustain", "chug", "gallop", "strum", "pick")
-BASS = ("none", "long", "8", "root5", "octave", "walk")
+BASS = ("none", "long", "8", "root5", "octave", "walk", "riff")
 KEYS = ("none", "block", "offbeat", "stabs", "ballad")
-ENDINGS = ("ring", "stop", "fade")
+ENDINGS = ("ring", "hold", "stop", "fade", "decay")  # ring climbs out in bells, hold is a plain last chord, decay dies away
+HELD = ("ring", "hold")
 BUSES = ("drums", "guitar", "bass", "lead", "pad", "keys", "arp")
 ROLES = ("none", "sing", "riff", "solo")
 
@@ -351,17 +367,93 @@ def normalise(raw, seed=0):
         "beats": beats,
         "swing": _number(raw.get("swing"), 0, 0, 1),
         "feel": _choice(raw.get("feel", "auto"), FEELS, "auto"),
-        "ending": _choice(raw.get("ending"), ENDINGS, "ring"),
+        "ending": _choice(raw.get("ending"), ENDINGS, "hold"),
         "sounds": {slot: pick(slot, sounds_raw.get("drums") if slot == "kit" and "kit" not in sounds_raw else sounds_raw.get(slot)) for slot in OWN},
-        "mix": {b: _number(mix_raw.get(b), 1, 0.3, 2) for b in BUSES if b in mix_raw},
+        "mix": {b: _number(mix_raw.get(b), 1, 0.3, 2) for b in (*BUSES, *(t for t in TONES if t not in BUSES)) if b in mix_raw},
         "sections": sections,
         "order": order,
         "seed": int(seed) & 0x7FFFFFFF,
+        **_character(raw.get("character")),
+        **_pedals(raw.get("pedals")),
+        **({"pick": chosen} if (chosen := picks(raw["pick"] if isinstance(raw.get("pick"), dict) else {} if "seed" in raw else raw, SONG_FIELDS)) else {}),
+        **({"mood": mood} if (mood := re.sub(r"\s+", " ", str(raw.get("mood") or raw.get("feeling") or "")).strip()[:240]) else {}),
+        **({"fit_octave": True} if raw.get("fit_octave") is True else {}),
     }
+
+
+def _pedals(raw):
+    boards = {}
+    for part, wanted in raw.items() if isinstance(raw, dict) else ():
+        wanted = re.findall(r"[a-z]+", wanted.lower()) if isinstance(wanted, str) else wanted if isinstance(wanted, list) else []
+        if part in (*BUSES, *TONES) and any(p in wanted for p in PEDALS):
+            boards[part] = [p for p in PEDALS if p in wanted]
+    return {"pedals": boards} if boards else {}
+
+
+def _character(raw):
+    if not isinstance(raw, dict):
+        return {}
+    raw = {"unstable": raw.get("worn", 0), **raw}
+    return {"character": {trait: _number(raw.get(trait), 0, 0, 1) for trait in TRAITS}}
 
 
 def _shift(body):
     return int(_number(body.get("shift", 0), 0, -7, 7))
+
+
+def _extras(body, bars, beats):
+    """The optional parts of a section. Only what was asked for is kept."""
+    out = {}
+    finished = "lead_level" in body  # one of our own sections, read back
+    chosen = picks(body.get("pick") if isinstance(body.get("pick"), dict) else {} if finished else body, SECTION_FIELDS)
+    if chosen:
+        out["pick"] = chosen
+    if body.get("energy") is not None:
+        out["energy"] = _number(body["energy"], 6, 0, 10)
+
+    def lines(value):
+        found = [str(bar) for bar in ([value] if isinstance(value, str) else value if isinstance(value, (list, tuple)) else [])]
+        return [found[i % len(found)] for i in range(bars)] if parse_riff(found, beats) else None
+
+    riff = body.get("riff")
+    riff = riff if isinstance(riff, dict) else {"crunch": riff} if riff else {}
+    riff = {tone: lines(value) for tone, value in riff.items() if tone in TONES}
+    riff = {tone: value for tone, value in riff.items() if value}
+    if riff:
+        out["riff"] = riff
+    if lines(body.get("bass_line")):
+        out["bass_line"] = lines(body["bass_line"])
+    steps = lambda value: re.sub(r"[^1-9rt\-]", ".", re.sub(r"\s", "", str(value)).replace("x", "8"))[:beats * 4]
+    grids = body.get("beat")
+    grids = [{name: steps(line) for name, line in grid.items() if name in DRUM_NAMES}
+             for grid in ([grids] if isinstance(grids, dict) else grids if isinstance(grids, list) else []) if isinstance(grid, dict)]
+    if any(grids):
+        out["beat"] = grids
+    comp = body.get("comp") if isinstance(body.get("comp"), dict) else {}
+    comp = {part: [steps(line) for line in ([lines_] if isinstance(lines_, str) else lines_)]
+            for part, lines_ in comp.items() if part in ("keys", "guitar") and lines_ and isinstance(lines_, (str, list))}
+    if comp:
+        out["comp"] = comp
+    if "tempo" in body:
+        out["tempo"] = _number(body["tempo"], 1, .3, 2)
+    if "level" in body:
+        out["level"] = _number(body["level"], 0, -24, 3)
+    gestures = []
+    for g in body.get("gestures") if isinstance(body.get("gestures"), list) else []:
+        if isinstance(g, str):  # just a name: it goes where it usually belongs
+            kind = next((k for k in GESTURES if k in g.lower()), None)
+            whole = {"wind": bars * beats, "drone": bars * beats, "crackle": bars * beats}
+            last = {"reverse": (0, beats), "feedback": (0, beats * 1.5), "scrape": (beats - 1.5, 1), "stop": (beats - 1, 1)}
+            g = {"kind": kind, "beats": whole.get(kind, beats), **({"bar": bars - 1, "beat": last[kind][0], "beats": last[kind][1]} if kind in last else {})}
+        if isinstance(g, dict) and g.get("kind") in GESTURES:
+            gestures.append({
+                "kind": g["kind"], "bar": int(_number(g.get("bar"), 0, 0, bars - 1)), "beat": _number(g.get("beat"), 0, 0, beats),
+                "beats": _number(g.get("beats"), beats, .25, bars * beats + 16), "gain": _number(g.get("gain"), 1, 0, 2),
+                **({"note": g["note"]} if note_to_midi(g.get("note")) is not None else {}),
+            })
+    if gestures:
+        out["gestures"] = gestures
+    return out
 
 
 def _normalise_section(body, key, beats):
@@ -409,6 +501,7 @@ def _normalise_section(body, key, beats):
         "fills": fills,
         "crashes": bar_list("crashes", [0] if body.get("crash") else []),
         "riser": int(_number(body.get("riser", 0) if not isinstance(body.get("riser"), bool) else 2 * body["riser"], 0, 0, 4)),
+        **_extras(body, bars, beats),
     }
 
 
@@ -439,6 +532,11 @@ def rekey(song, target):
             bars = len(section["chords"])
             notes = [(s, d, p + up) for s, d, p in parse_lead(section["lead"], bars, song["beats"])]
             section["lead"] = lead_text(notes, bars, song["beats"], new)
+        up = (new.tonic - old.tonic + 6) % 12 - 6
+        if "riff" in section:
+            section["riff"] = {tone: shift_riff(bars, up, new) for tone, bars in section["riff"].items()}
+        if "bass_line" in section:
+            section["bass_line"] = shift_riff(section["bass_line"], up, new)
     song["key"] = str(new)
     return song
 
@@ -469,6 +567,10 @@ def lengthen(song):
         if len(section["chords"]) == 4 and section["lead_role"] != "none" and not section["lead"]:
             for part in ("chords", "drums", "guitar", "bass", "keys", "pad", "arp"):
                 section[part] = section[part] * 2
+            if "riff" in section:
+                section["riff"] = {tone: bars * 2 for tone, bars in section["riff"].items()}
+            if "bass_line" in section:
+                section["bass_line"] = section["bass_line"] * 2
             if section["drums"][3] == "build":  # only the second time leads into the next section
                 section["drums"][3] = section["drums"][2]
             section["fills"] = [b + 4 for b in section["fills"]]
@@ -479,14 +581,32 @@ def lengthen(song):
     return song
 
 
+def natural_length(song):
+    """The plan's own length, kept within what a full song usually runs."""
+    ring = 2 if song["ending"] in HELD else 0
+    return max(FULL_SONG[0], min(FULL_SONG[1], (total_bars(song) + ring) * bar_seconds(song)))
+
+
+def _worth(name, names):
+    """How much a song loses when this entry is dropped."""
+    if names.count(name) > 1:
+        return 0
+    base = re.sub(r"_?\d+$", "", name)
+    return 3 if base in ("chorus", "hook", "drop", "refrain", "final_chorus") else 2 if base in ("verse", "main", "theme") else 1
+
+
 def fit_length(song, seconds):
     """Repeat or drop whole sections until the song is close to `seconds`."""
     seconds = max(MIN_SECONDS, min(MAX_SECONDS, seconds or DEFAULT_SECONDS))
-    ring = 2 if song["ending"] == "ring" else 0  # the last chord is held for two more bars
+    ring = 2 if song["ending"] in HELD else 0  # the last chord is held for two more bars
     target = max(4, round(seconds / bar_seconds(song)) - ring)
     limit = int(MAX_SECONDS / bar_seconds(song)) - ring
     order = song["order"]
     size = lambda entry: section_bars(song, entry)
+    if sum(len(s["chords"]) for s in song["sections"].values()) > target:  # make room by trimming the edges first
+        for name, section in song["sections"].items():
+            if re.search(r"intro|outro|ending", name) and len(section["chords"]) > 4:
+                _truncate(song, name, 4)
     total = sum(size(e) for e in order)
 
     # Too long: drop whole middle sections, best fit first; keep the first and last.
@@ -495,9 +615,9 @@ def fit_length(song, seconds):
                    if abs(total - size(order[i]) - target) < total - target]
         if not choices:
             break
-        # Prefer dropping something that is played more than once.
+        # Drop repeats first, then bridges and the like. The verse and the chorus are the song.
         names = [e["section"] for e in order]
-        i = min(choices, key=lambda i: (names.count(names[i]) == 1, abs(total - size(order[i]) - target), -i))
+        i = min(choices, key=lambda i: (_worth(names[i], names), abs(total - size(order[i]) - target), -i))
         total -= size(order.pop(i))
 
     # Too short: play the main sections again before the last one.
@@ -544,6 +664,12 @@ def _truncate(song, name, bars):
     section["fills"] = [bars - 1] if section["fills"] else []
     section["crashes"] = [b for b in section["crashes"] if b < bars]
     section["riser"] = min(section["riser"], bars)
+    if "riff" in section:
+        section["riff"] = {tone: lines[:bars] for tone, lines in section["riff"].items()}
+    if "bass_line" in section:
+        section["bass_line"] = section["bass_line"][:bars]
+    if "gestures" in section:
+        section["gestures"] = [g for g in section["gestures"] if g["bar"] < bars]
     for entry in song["order"]:
         if entry["section"] == name:
             for part in ("drums", "guitar", "bass", "keys"):

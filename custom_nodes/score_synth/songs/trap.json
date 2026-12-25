@@ -1,0 +1,291 @@
+{
+ "title": "No Lights On Mercer",
+ "genre": "Dark Trap",
+ "bpm": 142,
+ "key": "F#m",
+ "feel": "tight",
+ "ending": "decay",
+ "character": {
+  "dark": 0.9,
+  "grit": 0.55,
+  "space": 0.45,
+  "unstable": 0.6
+ },
+ "sounds": {
+  "kit": "808",
+  "lead": "bell",
+  "pad": "choir",
+  "harmony": "same"
+ },
+ "sections": [
+  {
+   "name": "intro",
+   "chords": [
+    "F#m",
+    "G",
+    "D",
+    "C#"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "lead": [
+    "C#5:.5 -:.5 F#5:.5 G5:.5 F#5:1 -:1",
+    "A4:.5 -:.5 C#5:.5 G5:.5 F#5:1 C#5:1",
+    "D5:.5 -:.5 A5:.5 G#5:.5 F#5:1 -:1",
+    "F5:.5 -:.5 G#5:.5 G5:.5 F5:2"
+   ],
+   "pad": 0.15,
+   "level": -7,
+   "gestures": [
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1
+    },
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 0.8
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.4
+    }
+   ]
+  },
+  {
+   "name": "drop",
+   "chords": [
+    "F#m",
+    "G",
+    "D",
+    "C#",
+    "F#m",
+    "G",
+    "D",
+    "C#"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "lead": [
+    "C#5:.5 -:.5 F#5:.5 G5:.5 F#5:1 -:1",
+    "A4:.5 -:.5 C#5:.5 G5:.5 F#5:1 C#5:1",
+    "D5:.5 -:.5 A5:.5 G#5:.5 F#5:1 -:1",
+    "F5:.5 -:.5 G#5:.5 G5:.5 F5:2",
+    "C#5:.5 -:.5 F#5:.5 G5:.5 F#5:1 -:1",
+    "A4:.5 -:.5 C#5:.5 G5:.5 F#5:1 C#5:1",
+    "D5:.5 -:.5 A5:.5 G#5:.5 F#5:1 -:1",
+    "F5:.5 -:.5 G#5:.5 G5:.5 F5:2"
+   ],
+   "riff": {
+    "808": [
+     "F#1:1.5 F#1:.5 -:1 A1:.5g F#1:.5g",
+     "F#1:1.5 -:.5 F#1:.75 G1:1.25g",
+     "D1:1.5 D1:.5 -:1 D2:.5g D1:.5g",
+     "C#1:1.5 -:.5 C#1:.75 F1:1.25g"
+    ]
+   },
+   "beat": [
+    {
+     "kick": "9......7..8.....",
+     "clap": "........9.......",
+     "hat": "8.6.8.6.8.r.8.6."
+    },
+    {
+     "kick": "9.......7.6.....",
+     "clap": "........9......4",
+     "hat": "8.6.t.6.8.6.rrrr"
+    },
+    {
+     "kick": "9......7..8.....",
+     "clap": "........9.......",
+     "hat": "8.686.6.8.t.8.6.",
+     "open": "..............6."
+    },
+    {
+     "kick": "9.......7.6.....",
+     "clap": "........9.....7.",
+     "hat": "8.6.8.6.rrtt8.rr"
+    }
+   ],
+   "pad": 0.12,
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    },
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 0.6
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 3,
+     "beats": 1,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "verse",
+   "chords": [
+    "F#m",
+    "G",
+    "D",
+    "C#",
+    "F#m",
+    "G",
+    "D",
+    "C#"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "riff": {
+    "808": [
+     "F#1:1.5 F#1:.5 -:1 A1:.5g F#1:.5g",
+     "F#1:1.5 -:.5 F#1:.75 G1:1.25g",
+     "D1:1.5 D1:.5 -:1 D2:.5g D1:.5g",
+     "C#1:1.5 -:.5 C#1:.75 F1:1.25g"
+    ]
+   },
+   "beat": [
+    {
+     "kick": "9......7..8.....",
+     "clap": "........9.......",
+     "hat": "8.6.8.6.8.r.8.6."
+    },
+    {
+     "kick": "9.......7.6.....",
+     "clap": "........9......4",
+     "hat": "8.6.t.6.8.6.rrrr"
+    },
+    {
+     "kick": "9......7..8.....",
+     "clap": "........9.......",
+     "hat": "8.686.6.8.t.8.6.",
+     "open": "..............6."
+    },
+    {
+     "kick": "9.......7.6.....",
+     "clap": "........9.....7.",
+     "hat": "8.6.8.6.rrtt8.rr"
+    }
+   ],
+   "level": -1.5,
+   "pad": 0.1,
+   "gestures": [
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 32,
+     "gain": 0.6
+    },
+    {
+     "kind": "toll",
+     "bar": 0,
+     "beat": 0,
+     "note": "F#3",
+     "gain": 0.5
+    },
+    {
+     "kind": "toll",
+     "bar": 4,
+     "beat": 0,
+     "note": "F#3",
+     "gain": 0.5
+    },
+    {
+     "kind": "stop",
+     "bar": 3,
+     "beat": 3,
+     "beats": 1,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "ghost",
+   "chords": [
+    "F#m",
+    "G",
+    "D",
+    "C#"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "tempo": 0.8,
+   "lead": [
+    "C#5:.5 -:.5 F#5:.5 G5:.5 F#5:1 -:1",
+    "A4:.5 -:.5 C#5:.5 G5:.5 F#5:1 C#5:1",
+    "D5:.5 -:.5 A5:.5 G#5:.5 F#5:1 -:1",
+    "F5:.5 -:.5 G#5:.5 G5:.5 F5:2"
+   ],
+   "pad": 0.2,
+   "level": -7,
+   "gestures": [
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "F#1",
+     "gain": 0.8
+    },
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 1,
+     "beats": 3,
+     "gain": 1.5
+    }
+   ]
+  }
+ ],
+ "order": [
+  "intro",
+  "drop",
+  "verse",
+  "drop",
+  "ghost",
+  "drop",
+  "verse"
+ ],
+ "mix": {
+  "lead": 0.8
+ },
+ "pedals": {
+  "lead": [
+   "delay",
+   "reverb"
+  ]
+ }
+}

@@ -1,0 +1,211 @@
+{
+ "title": "Motor Oil Lullaby",
+ "genre": "Grunge",
+ "bpm": 102,
+ "key": "Dm",
+ "feel": "loose",
+ "ending": "decay",
+ "character": {
+  "dark": 0.6,
+  "grit": 0.75,
+  "space": 0.15
+ },
+ "sounds": {
+  "kit": "studio",
+  "bass": "pick_bass"
+ },
+ "sections": [
+  {
+   "name": "intro",
+   "chords": [
+    "D5",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "riff": {
+    "clean": [
+     "D3:1r F3:.5r Ab3:1r G3:.5r F3:1r",
+     "D3:1r F3:.5r Ab3:1r G3:.5r C3:1r"
+    ]
+   },
+   "level": -9,
+   "gestures": [
+    {
+     "kind": "feedback",
+     "bar": 2,
+     "beat": 0,
+     "beats": 8,
+     "note": "D4",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "name": "verse",
+   "chords": [
+    "D5",
+    "D5",
+    "D5",
+    "D5",
+    "D5",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "riff": {
+    "clean": [
+     "D3:1r F3:.5r Ab3:1r G3:.5r F3:1r",
+     "D3:1r F3:.5r Ab3:1r G3:.5r C3:1r"
+    ]
+   },
+   "bass_line": [
+    "D2:1.5 D2:.5 Ab2:1 G2:1",
+    "D2:1.5 D2:.5 F2:1 C2:1"
+   ],
+   "beat": {
+    "kick": "9.....7...8.....",
+    "snare": "....5.......5..2",
+    "hat": "6.4.6.4.6.4.6.4."
+   },
+   "level": -8,
+   "gestures": [
+    {
+     "kind": "scrape",
+     "bar": 7,
+     "beat": 3,
+     "beats": 1,
+     "gain": 0.9
+    },
+    {
+     "kind": "stop",
+     "bar": 7,
+     "beat": 3.5,
+     "beats": 0.5,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "chorus",
+   "chords": [
+    "D5",
+    "Bb5",
+    "D5",
+    "G5",
+    "D5",
+    "Bb5",
+    "D5",
+    "G5"
+   ],
+   "drums": "none",
+   "bass": "riff",
+   "fill": false,
+   "lead_role": "none",
+   "riff": {
+    "crunch": [
+     "D2:1.5 D2:.5 F2:1v G2:.5 Ab2:.5",
+     "Bb1:1.5 Bb1:.5 C2:1v C2:.5m C2:.5m",
+     "D2:1.5 D2:.5 F2:1v G2:.5 Ab2:.5",
+     "G1:2v Ab1:2v"
+    ],
+    "solo": [
+     "-:4",
+     "-:4",
+     "A4:1v Ab4:1v F4:2v",
+     "-:4",
+     "D5:1v C5:.5 A4:.5 Ab4:2v",
+     "F4:1 G4:1 F4:2v",
+     "A4:1v Ab4:1v F4:1 D4:1v",
+     "Bb3:2v C4:2v"
+    ]
+   },
+   "beat": {
+    "kick": "9..8..9...98....",
+    "snare": "....9..2....9..3",
+    "crash": "5.......3......."
+   },
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "wreck",
+   "chords": [
+    "D5",
+    "D5",
+    "Eb5",
+    "D5"
+   ],
+   "drums": "doom",
+   "bass": "riff",
+   "fill": false,
+   "lead_role": "none",
+   "tempo": 0.7,
+   "riff": {
+    "crunch": [
+     "D2:3v Eb2:1",
+     "D2:3v Ab2:1d",
+     "Eb2:2dv D2:2n",
+     "D2:4vr"
+    ],
+    "solo": [
+     "Ab5:.25t*4 A5:.25t*4 -:2",
+     "D6:3w -:1",
+     "Eb5:4v",
+     "F5:4w"
+    ]
+   },
+   "gestures": [
+    {
+     "kind": "feedback",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "D4",
+     "gain": 1
+    }
+   ]
+  }
+ ],
+ "order": [
+  "intro",
+  "verse",
+  "chorus",
+  "verse",
+  "chorus",
+  "wreck",
+  "chorus"
+ ],
+ "pedals": {
+  "clean": [
+   "chorus",
+   "reverb"
+  ],
+  "crunch": [
+   "fuzz"
+  ],
+  "solo": [
+   "fuzz",
+   "delay"
+  ]
+ },
+ "swing": 0,
+ "mix": {
+  "drums": 0.75,
+  "guitar": 1.2
+ }
+}

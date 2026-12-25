@@ -33,7 +33,7 @@ const SCORE_SYNTH_FIELDS = {
     min: MIN_SECONDS,
     max: MAX_SECONDS,
     step: 1,
-    description: "Approximate length. Sections are kept whole. Default 90.",
+    description: "Approximate length. Sections are kept whole. Leave empty for a full song, about 2 to 3.5 minutes.",
   },
   bpm: {
     label: "Tempo (BPM)",

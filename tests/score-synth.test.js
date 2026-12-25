@@ -39,8 +39,9 @@ describe("Score Synth", () => {
 
   it("works from a prompt alone", async () => {
     const { graph } = await build({ key: "auto", lead_sound: "auto", bpm: "", duration_seconds: null });
-    expect(graph["5"].inputs).toMatchObject({ seconds: 90, bpm: 0, key: "", lead_sound: "auto" });
+    expect(graph["5"].inputs).toMatchObject({ seconds: 0, bpm: 0, key: "", lead_sound: "auto" });
     expect(graph["3"].inputs.value).not.toMatch(/KEY|TEMPO/);
+    expect(graph["3"].inputs.value).toContain("LENGTH: a full song");
   });
 
   it("ABC replaces the melody pass", async () => {

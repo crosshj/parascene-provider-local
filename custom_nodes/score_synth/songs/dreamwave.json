@@ -1,0 +1,233 @@
+{
+ "title": "Polaroid of the Sea",
+ "genre": "Dreamwave",
+ "bpm": 84,
+ "key": "F#m",
+ "feel": "tight",
+ "ending": "decay",
+ "character": {
+  "dark": 0.25,
+  "grit": 0.15,
+  "space": 0.95,
+  "unstable": 0.75,
+  "pump": 0.6
+ },
+ "sounds": {
+  "kit": "dance",
+  "pad": "supersaw",
+  "lead": "saw",
+  "arp": "pluck",
+  "bass": "synth"
+ },
+ "sections": [
+  {
+   "name": "dusk",
+   "chords": [
+    "Dmaj7",
+    "E",
+    "F#m7",
+    "C#m7"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "none",
+   "pad": 0.2,
+   "arp": 0.1,
+   "level": -6,
+   "gestures": [
+    {
+     "kind": "crackle",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1
+    },
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 0.5
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.3
+    }
+   ]
+  },
+  {
+   "name": "drive",
+   "chords": [
+    "Dmaj7",
+    "E",
+    "F#m7",
+    "C#m7",
+    "Dmaj7",
+    "E",
+    "F#m7",
+    "F#m7"
+   ],
+   "drums": "none",
+   "bass": "8",
+   "fill": false,
+   "lead_role": "none",
+   "pad": 0.15,
+   "riff": {
+    "glass": [
+     "-:.5 C#6:1r A5:2.5r",
+     "-:4",
+     "-:.5 E6:1r C#6:2.5r",
+     "-:4"
+    ]
+   },
+   "beat": [
+    {
+     "kick": "9.......9.9.....",
+     "snare": "....9.......9...",
+     "hat": "..6...6...6...6."
+    }
+   ],
+   "level": -2
+  },
+  {
+   "name": "bloom",
+   "chords": [
+    "Dmaj7",
+    "E",
+    "F#m7",
+    "C#m7",
+    "Dmaj7",
+    "E",
+    "F#m7",
+    "F#m7"
+   ],
+   "drums": "none",
+   "bass": "octave",
+   "fill": false,
+   "lead_role": "sing",
+   "pad": 0.3,
+   "arp": 0.12,
+   "lead": [
+    "C#5:3 E5:1",
+    "F#5:2 E5:1 C#5:1",
+    "B4:3 A4:1",
+    "B4:4",
+    "C#5:2 E5:2",
+    "A5:3 G#5:1",
+    "F#5:4",
+    "-:4"
+   ],
+   "riff": {
+    "supersaw": [
+     "F#4:4s",
+     "G#4:4s",
+     "A4:4s",
+     "E4:4s"
+    ]
+   },
+   "beat": [
+    {
+     "kick": "9.......9.9.....",
+     "snare": "....9.......9...",
+     "hat": "6.6.6.6.6.6.6.6."
+    },
+    {
+     "kick": "9.......9.9.....",
+     "snare": "....9.......9...",
+     "hat": "6.6.6.6.6.6.6.6.",
+     "mid_tom": "..............8.",
+     "low_tom": "...............9"
+    }
+   ],
+   "crashes": [
+    0
+   ],
+   "gestures": [
+    {
+     "kind": "boom",
+     "bar": 0,
+     "beat": 0,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "name": "drown",
+   "chords": [
+    "Dmaj7",
+    "Dm6",
+    "F#m7",
+    "F#m7"
+   ],
+   "drums": "none",
+   "bass": "none",
+   "fill": false,
+   "lead_role": "sing",
+   "tempo": 0.8,
+   "pad": 0.25,
+   "level": -6,
+   "lead": [
+    "C#5:4",
+    "B4:4",
+    "A4:4",
+    "-:4"
+   ],
+   "gestures": [
+    {
+     "kind": "wind",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "gain": 1
+    },
+    {
+     "kind": "drone",
+     "bar": 0,
+     "beat": 0,
+     "beats": 16,
+     "note": "F#1",
+     "gain": 0.4
+    },
+    {
+     "kind": "reverse",
+     "bar": 3,
+     "beat": 0,
+     "beats": 4,
+     "gain": 1.4
+    }
+   ]
+  }
+ ],
+ "order": [
+  "dusk",
+  "drive",
+  "bloom",
+  "drown",
+  "bloom"
+ ],
+ "pedals": {
+  "lead": [
+   "chorus",
+   "delay",
+   "reverb"
+  ],
+  "pad": [
+   "chorus"
+  ],
+  "glass": [
+   "chorus",
+   "delay",
+   "reverb"
+  ],
+  "bass": [
+   "chorus"
+  ]
+ },
+ "mix": {
+  "lead": 0.8
+ }
+}

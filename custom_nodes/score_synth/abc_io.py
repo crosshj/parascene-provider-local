@@ -3,6 +3,7 @@
 import re
 from fractions import Fraction
 
+from .character import parse_riff
 from .score import ScoreError, chord_segments, lead_text, parse_lead, snap, timeline
 from .theory import Key, diatonic_chord, parse_chord, parse_key
 
@@ -40,6 +41,19 @@ def _length(beats):
     return f"{top}/{units.denominator}"
 
 
+def riff_tune(section, beats):
+    """A section with a riff and no melody: the riff is the tune. Written an octave up when it is too low to read."""
+    riff = next((lines for tone, lines in section.get("riff", {}).items() if tone not in ("bass", "808", "reese")), None)
+    notes, end = [], 0
+    for start, length, pitch, _styles in parse_riff(riff or [], beats):
+        start, length = snap(start), snap(length)
+        if length > 0 and start >= end:
+            notes.append((start, length, pitch))
+            end = start + length
+    lift = 12 if notes and sum(p for *_, p in notes) / len(notes) < 48 else 0
+    return [(s, d, p + lift) for s, d, p in notes]
+
+
 def write_abc(song):
     base, beats = parse_key(song["key"]), song["beats"]
     lines = [
@@ -53,7 +67,7 @@ def write_abc(song):
         if str(key) != current:
             lines.append(f"K:{key}")
             current = str(key)
-        notes = [(s, d, p + shift) for s, d, p in parse_lead(section["lead"], bars, beats)]
+        notes = [(s, d, p + shift) for s, d, p in parse_lead(section["lead"], bars, beats) or riff_tune(section, beats)]
         chords = chord_segments(section, beats)
         out = []
         for bar in range(bars):
