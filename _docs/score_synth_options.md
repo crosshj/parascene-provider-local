@@ -11,6 +11,7 @@ Score Synth turns an LLM-written score, or a user's ABC, into an MP3. This page 
 | Our own synth, mixer, ABC in and out, MP3 tags | **Built.** Uncommitted, never run on Blue |
 | SoundFont instruments mixed with our synth | **Built.** The LLM names an instrument for each part |
 | Choosing a SoundFont | **GeneralUser GS**, bundled in `custom_nodes/score_synth/soundfonts` |
+| Humanized timing, loudness and phrasing; real envelopes | **Built.** See `feel.py` |
 | Everything else on this page | Not tried, unless marked |
 
 **Why GeneralUser GS:** it is small, allows commercial music, covers every General MIDI instrument, and is the only bank we have tested. Songs store instrument names, not preset numbers, so another bank can replace it later.
@@ -56,7 +57,7 @@ Every source renders its own part from the same notes, then all parts go through
 | Bank | Size | License | Verdict |
 |---|---|---|---|
 | [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) ([site](https://schristiancollins.com/generaluser)) | 32 MB | [Own license](https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt): commercial music and software allowed. Author cannot vouch for every sample's origin | **In use** |
-| [FluidR3 GM](https://archive.org/details/fluidr3-gm-gs) ([Debian](https://packages.debian.org/sid/fluid-soundfont-gm)) | 151 MB | [MIT](https://sources.debian.org/copyright/license/fluidr3mono-gm-soundfont/2.315-7) | **Second choice.** Clearest license |
+| [FluidR3 GM](https://archive.org/details/fluidr3-gm-gs) ([Debian](https://packages.debian.org/sid/fluid-soundfont-gm)) | 151 MB | [MIT](https://sources.debian.org/copyright/license/fluidr3mono-gm-soundfont/2.315-7) | **On hold.** Compared December 24, 2026: not better for every instrument, and too large for a normal GitHub commit |
 | [MuseScore General](https://src.opensuse.org/rpm/musescore/src/branch/factory/MuseScore_General_License.md) | Not checked | MIT | FluidR3's successor. Compare with it |
 | [Arachno](https://www.arachnosoft.com/main/soundfont.php) ([Polyphone](https://www.polyphone.io/en/soundfonts/instrument-sets/255-arachno-soundfont)) | 97 MB download | Personal use, do not distribute | Listen only |
 | [Timbres of Heaven](https://midkar.com/soundfonts/) ([Polyphone](https://www.polyphone.io/en/soundfonts/instrument-sets/261-timbres-of-heaven-v3-4-final)) | Not checked | Personal use, do not distribute | Listen only |
@@ -143,7 +144,6 @@ The other route to realism is to send our result to a music model: ABC to YuE2, 
 
 ## Open questions
 
-- Is GeneralUser GS's sample-origin caveat acceptable, or should FluidR3 be the default?
 - Should any bank be personal-use only? If Parascene's output is commercial, those are out.
 
 **Link check, December 24, 2026:** MuseScore, Musical Artifacts, VOGONS, openSUSE, midkar.com and Legowelt block automated checks. Those links and what is said about them come from search results or the site's own index, so open them by hand. All other links load. Licenses are as stated by each source, not legal advice.

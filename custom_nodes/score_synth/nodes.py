@@ -7,9 +7,12 @@ import os
 
 from .abc_io import apply_abc, read_abc, write_abc
 from .cover import draw_cover
+from .feel import amount, default_swing
+from .instruments import find_bank
+from .melody import lead_request, merge_leads
 from .score import (
-    ScoreError, bar_seconds, extract_json, fit_length, lead_request, merge_leads, normalise,
-    rekey, timeline, to_json, total_bars,
+    ScoreError, bar_seconds, extract_json, fit_length, lengthen, normalise,
+    rekey, settle_key, timeline, to_json, total_bars,
 )
 from .tags import tag_mp3
 from .theory import parse_key
@@ -28,7 +31,7 @@ PLAIN_ARRANGEMENT = {
 }
 
 
-def plan_song(text, seconds=0, bpm=0, key="", lead_sound=AUTO, abc="", seed=0):
+def plan_song(text, seconds=0, bpm=0, key="", lead_sound=AUTO, abc="", seed=0, style=""):
     """LLM text -> a checked song without melodies (unless they came from ABC)."""
     given = str(abc or "").strip()
     try:
@@ -59,6 +62,11 @@ def plan_song(text, seconds=0, bpm=0, key="", lead_sound=AUTO, abc="", seed=0):
         if total_bars(song) * bar_seconds(song) > 300:
             raise ScoreError("The ABC is longer than 5 minutes at this tempo.")
         return song
+    song = settle_key(song)
+    if song["swing"] < .1:
+        song["swing"] = default_swing(song["genre"], style)
+    if (seconds or 90) >= 60:
+        song = lengthen(song)
     if parse_key(key):
         song = rekey(song, parse_key(key))
     return fit_length(song, seconds)
@@ -84,8 +92,10 @@ def package(song, cover_jpeg=None):
     abc = write_abc(song)
     key = parse_key(song["key"]).transposed(song["order"][0].get("shift", 0))
     return abc, {
-        "title": song["title"], "genre": song["genre"], "bpm": song["bpm"], "key": str(key),
-        "custom": {"ABC": abc}, "chapters": chapters,
+        "title": song["title"], "genre": song["genre"], "bpm": song["bpm"], "key": key.names[key.tonic] + ("m" if key.minorish else ""),  # the tag allows only this form
+        "custom": {"ABC": abc, "Instruments": ", ".join(f"{part}: {name}" for part, name in song["sounds"].items()),
+                   "Swing": f"{song['swing']:g}", "Feel": f"{song['feel']} ({amount(song):g})",
+                   "SoundFont": os.path.basename(find_bank() or "none")}, "chapters": chapters,
         **({"cover": cover_jpeg} if cover_jpeg else {}),
     }
 
@@ -119,7 +129,7 @@ class ScoreSynthPlan:
     DESCRIPTION = "Checks and repairs a song plan, fits it to a length, and writes the request for its melodies."
 
     def plan(self, text, style, seconds, bpm, key, lead_sound, abc, seed):
-        song = plan_song(text, seconds, bpm, key, lead_sound, abc, seed)
+        song = plan_song(text, seconds, bpm, key, lead_sound, abc, seed, style)
         return to_json(song), lead_request(song, style)
 
 

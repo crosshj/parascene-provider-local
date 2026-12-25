@@ -141,11 +141,15 @@ class SoundFont:
         self.zones[bank, program] = out
         return out
 
-    def note(self, bank, program, key, velocity, held):
-        """One finished note as (samples, 2) float32. key: MIDI note. velocity: 1-127. held: seconds."""
+    def note(self, bank, program, key, velocity, held, attack=0.0, swell=0.0, vibrato=0.0, scoop=0.0):
+        """One finished note as (samples, 2) float32. key: MIDI note. velocity: 1-127. held: seconds.
+
+        What a player adds: attack (s) eases the note in, swell (dB) grows and relaxes it,
+        vibrato (cents) arrives late, scoop (cents) starts it slightly flat.
+        """
         key, velocity = int(max(0, min(127, key))), int(max(1, min(127, velocity)))
         voices = [
-            self._voice(values, mods, key, velocity, held)
+            self._voice(values, mods, key, velocity, held, vibrato, scoop)
             for ranges, values, mods in self._zones(bank, program)
             if all(low <= v <= high for (low, high), v in zip(ranges, (key, velocity, key, velocity)))
         ]
@@ -153,9 +157,15 @@ class SoundFont:
         out = np.zeros((max((len(v) for v in voices), default=1), 2), np.float32)
         for voice in voices:
             out[:len(voice)] += voice
+        if attack or swell:
+            t = np.arange(len(out)) / SR
+            gain = np.sin(np.clip(t / attack, 0, 1) * np.pi / 2) if attack else 1.0
+            if swell:
+                gain = gain * 10 ** (swell * (np.sin(np.clip(t / held, 0, 1) ** .8 * np.pi) - .5) / 20)
+            out *= np.asarray(gain, np.float32)[:, None]
         return out
 
-    def _voice(self, gen, mods, key, velocity, held):
+    def _voice(self, gen, mods, key, velocity, held, vibrato=0.0, scoop=0.0):
         gen = gen.copy()
         gen[ATTENUATION] *= .4  # as the original hardware did, and as banks are tuned for
         for (source, to, by, _transform), amount in mods:
@@ -181,7 +191,7 @@ class SoundFont:
         cents = (key - root) * gen[SCALE] + gen[COARSE] * 100 + gen[FINE] + int(info["correction"])
         ratio = 2 ** (cents / 1200) * float(info["rate"]) / SR
         if not looped:
-            bend = max(0, gen[MOD_ENV_PITCH]) + abs(gen[MOD_LFO_PITCH]) + abs(gen[VIB_LFO_PITCH])
+            bend = max(0, gen[MOD_ENV_PITCH]) + abs(gen[MOD_LFO_PITCH]) + abs(gen[VIB_LFO_PITCH]) + vibrato
             n = min(n, int((end - begin) / (ratio * 2 ** (-bend / 1200))) + 1)
 
         t = np.arange(n) / SR
@@ -189,10 +199,14 @@ class SoundFont:
         wants = lambda *names: any(abs(gen[name]) > .5 for name in names)
         mod_env = self._mod_env(t, gen, key, off / SR) if wants(MOD_ENV_PITCH, MOD_ENV_FC) else 0
         mod_lfo = lfo(MOD_LFO_DELAY, MOD_LFO_RATE) if wants(MOD_LFO_PITCH, MOD_LFO_FC, MOD_LFO_VOLUME) else 0
-        if wants(MOD_ENV_PITCH, MOD_LFO_PITCH, VIB_LFO_PITCH):
+        if vibrato or scoop or wants(MOD_ENV_PITCH, MOD_LFO_PITCH, VIB_LFO_PITCH):
             bend = mod_env * gen[MOD_ENV_PITCH] + mod_lfo * gen[MOD_LFO_PITCH]
             if wants(VIB_LFO_PITCH):
                 bend = bend + lfo(VIB_LFO_DELAY, VIB_LFO_RATE) * gen[VIB_LFO_PITCH]
+            if vibrato:
+                bend = bend + vibrato * np.sin(2 * np.pi * 5.3 * t) * np.clip((t - .22) / .4, 0, 1)
+            if scoop:
+                bend = bend - scoop * np.exp(-t / .045)
             steps = ratio * 2 ** (np.broadcast_to(bend, n) / 1200)
             at = begin + np.concatenate([[0], np.cumsum(steps[:-1])])
         else:

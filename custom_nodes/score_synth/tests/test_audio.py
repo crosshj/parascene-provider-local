@@ -62,7 +62,9 @@ class Audio(unittest.TestCase):
         self.assertEqual(art.size, (1024, 1024))
         self.assertGreater(min(np.asarray(art, float).std(axis=(0, 1))), 12)  # Parascene rejects flat covers
         abc, facts = nodes.package(song, nodes.jpeg(art))
-        self.assertEqual(facts["custom"], {"ABC": abc})
+        self.assertEqual(facts["custom"]["ABC"], abc)
+        self.assertEqual(set(facts["custom"]), {"ABC", "Instruments", "Swing", "Feel", "SoundFont"})  # ABC is the only score
+        self.assertEqual((facts["key"], facts["custom"]["Swing"], facts["custom"]["Feel"]), ("Em", "0", "auto (0.6)"))
         self.assertEqual([c[2] for c in facts["chapters"]][:3], ["Intro", "Riff", "Verse"])
         tagged = tags.tag_mp3(b"\xff\xfbAUDIO", **facts)
         self.assertTrue(tagged.startswith(b"ID3\x03"))

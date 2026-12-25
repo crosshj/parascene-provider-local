@@ -5,7 +5,7 @@ import random
 import unittest
 from pathlib import Path
 
-from score_synth import abc_io, nodes, score, theory
+from score_synth import abc_io, melody, nodes, score, theory
 
 HORIZON = (Path(__file__).parents[1] / "songs" / "beyond_the_horizon.json").read_text()
 CHATTY = '''Sure! Here is the plan:
@@ -56,7 +56,7 @@ class Repair(unittest.TestCase):
         self.assertEqual((song["title"], song["bpm"], song["key"]), ("Rain on Glass", 78, "Dm"))
         self.assertEqual((song["sounds"]["lead"], song["sounds"]["kit"], song["sounds"]["harmony"]), ("piano", "lofi", "same"))
         self.assertEqual(song["sections"]["verse"]["drums"], ["boombap"] * 8)
-        self.assertEqual(score.lead_sections(song), ["verse", "chorus", "outro"])
+        self.assertEqual(melody.lead_sections(song), ["verse", "chorus", "outro"])
 
     def test_reads_a_reply_that_was_cut_off(self):
         song = nodes.plan_song(CHATTY[:CHATTY.index('{"name":"Outro"') + 20])
@@ -146,7 +146,7 @@ class Abc(unittest.TestCase):
     def test_user_abc_keeps_every_note(self):
         song = nodes.plan_song(HORIZON, abc=ABC)
         self.assertEqual((song["title"], song["bpm"], song["beats"], song["key"]), ("Little Tune", 140, 3, "Dm"))
-        self.assertEqual(score.lead_sections(song), [])
+        self.assertEqual(melody.lead_sections(song), [])
         self.assertEqual([n[1:] for n in abc_io.read_abc(abc_io.write_abc(song))["notes"]],
                          [n[1:] for n in abc_io.read_abc(ABC)["notes"]])
 

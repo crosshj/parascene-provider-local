@@ -53,6 +53,12 @@ SAMPLED = {
     "sweep_pad": (0, 95, "saw", -1), "fantasia": (0, 88, "bell", 0),
 }
 
+# Bowed, blown or sung: the player shapes a note after it starts. SOLO players also add vibrato.
+SOLO = {"violin", "viola", "cello", "fiddle", "voice", "trumpet", "muted_trumpet", "trombone", "french_horn", "soprano_sax", "alto_sax",
+        "tenor_sax", "oboe", "english_horn", "bassoon", "clarinet", "flute", "recorder", "pan_flute", "shakuhachi", "ocarina", "tin_whistle",
+        "whistle", "harmonica"}
+SUSTAINED = SOLO | {"strings", "slow_strings", "synth_strings", "orchestra", "choir", "brass", "tuba", "accordion", "piccolo"}
+
 # name: (bank, program, closest kit of our own)
 KITS = {
     "studio": (128, 0, "acoustic"), "room": (128, 8, "acoustic"), "power": (128, 16, "acoustic"),

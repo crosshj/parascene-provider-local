@@ -18,15 +18,17 @@ If the file can't be read, songs still render: our own synth plays the closest s
 | --- | --- |
 | Score Synth: Plan | Repairs the LLM's song plan, applies the user's tempo, key, length and ABC, and writes the request for the melodies. |
 | Score Synth: Render | Adds the melodies and plays the song. Returns audio, cover art, ABC and tags. Also accepts a complete score, such as `songs/beyond_the_horizon.json`. |
-| Save MP3 with Tags | Saves an MP3 with cover art, title, artist, genre and lyrics. Works with any audio. With Score Synth it also adds tempo, key, section chapters and the ABC. |
+| Save MP3 with Tags | Saves an MP3 with cover art, title, artist, genre and lyrics. Works with any audio. With Score Synth it also adds tempo, key, section chapters, the ABC, and the instruments used. |
 
 ## Files
 
-- `score.py`: the song format, repair, length fitting, melody checks
+- `score.py`: the song format, repair, key check, length fitting
+- `melody.py`: writes every bar's rhythm, asks the LLM for the notes, and checks them
 - `theory.py`: keys, chords and voicings
 - `abc_io.py`: ABC in and out. ABC is the only score format that leaves this pack
 - `midi_io.py`: writes MIDI. Not connected to any node
 - `instruments.py`: every instrument a song can name, and what plays it. Add one here, then name it in node 2's instructions
+- `feel.py`: humanizing: timing, loudness and phrasing. The amount comes from the song's `feel`, or from its drum kit
 - `sf2.py`: plays SoundFont notes with numpy
 - `synth.py`: our own synth, arrangement and mix settings (`LEVELS`, `COMPRESSION`, `WIDTH`, `DUCKING`, `LOUDNESS`)
 - `master.py`: loudness, compression, stereo width and limiting

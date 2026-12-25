@@ -122,8 +122,9 @@ class Player(unittest.TestCase):
     def test_low_instruments_play_melodies_lower(self):
         with mock.patch.dict(os.environ, SCORE_SYNTH_SOUNDFONT=self.path), \
                 mock.patch.dict(instruments.SAMPLED, cello=(0, 40, "saw", -2)):
-            notes = synth.render(tiny(sounds={"lead": "cello"}, lead="A5:4"))[1]
-        self.assertEqual([n[3] for n in notes if n[0] == "lead"], [57])
+            for written in ("A5", "A4", "A3"):  # wherever it was written, it lands in the cello's range
+                notes = synth.render(tiny(sounds={"lead": "cello"}, lead=f"{written}:4"))[1]
+                self.assertEqual([n[3] for n in notes if n[0] == "lead"], [57], written)
 
 
 if __name__ == "__main__":

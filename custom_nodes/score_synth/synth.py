@@ -3,7 +3,8 @@
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
 
-from .instruments import KITS, OWN, SAMPLED, fallback, load_bank
+from .feel import Feel
+from .instruments import KITS, OWN, SAMPLED, SOLO, SUSTAINED, fallback, load_bank
 from .master import amplify, compress, duck, loudness, master, widen
 from .score import MAX_SECONDS, ScoreError, bar_seconds, chord_segments, parse_lead, timeline, total_bars
 from .theory import diatonic_chord, parse_key
@@ -49,6 +50,18 @@ def env(n, a=.005, r=.04):
     return e
 
 
+def adsr(t, held, attack, decay, sustain, release):
+    """Attack, decay and release times in seconds, sustain level 0-1. t runs past `held` to leave room for the release."""
+    down = sustain + (1 - sustain) * np.exp(-np.maximum(0, t - attack) / decay)
+    e = np.sin(np.minimum(1, t / attack) * np.pi / 2) * down
+    return e * np.where(t > held, np.exp(-(t - held) / release * 4), 1) * np.clip((t[-1] - t) / .004, 0, 1)
+
+
+def opening(x, bright, dark, shape):
+    """A filter that closes as `shape` falls from 1 to 0."""
+    return filt(x, bright) * shape + filt(x, dark) * (1 - shape)
+
+
 class Voices:
     """The instruments. Each returns mono (n,) or stereo (n, 2) samples."""
 
@@ -86,15 +99,15 @@ class Voices:
         return np.stack(out, 1)
 
     def bass(self, m, d):
-        t, f, kind = seconds(d), hz(m), self.sounds["bass"]
+        t, f, kind = seconds(d + .08), hz(m), self.sounds["bass"]
         if kind == "sub":
             x = np.sin(2 * np.pi * f * t) + .25 * np.sin(4 * np.pi * f * t)
-            return np.tanh(x * 1.4) * env(len(t), .008, .05)
+            return np.tanh(x * 1.4) * adsr(t, d, .010, .5, .75, .08)
         if kind == "pluck":
             x = sum(np.sin(2 * np.pi * f * k * t) / k * np.exp(-t * (1.6 + k * 1.1)) for k in range(1, 8))
-            return np.tanh(x * 1.5) * env(len(t), .003, .04)
+            return np.tanh(x * 1.5) * adsr(t, d, .003, 1, 1, .07)
         x = self.saw(f, t, .1) * .6 + np.sin(2 * np.pi * f * t)
-        return filt(np.tanh(x * 2), 900) * env(len(t), .004, .02)
+        return opening(np.tanh(x * 2), 1500, 480, np.exp(-t * 7)) * adsr(t, d, .005, .18, .7, .06)
 
     def pluck(self, m, d, decay=3.0, bright=1.0):
         """Clean plucked string: harmonics that fade faster the higher they are."""
@@ -108,10 +121,10 @@ class Voices:
         return x * env(len(t), .002, .04)
 
     def epiano(self, m, d):
-        t, f = seconds(d), hz(m)
+        t, f = seconds(d + .15), hz(m)
         tine = np.sin(2 * np.pi * f * 14 * t) * np.exp(-t * 22) * .5
         x = np.sin(2 * np.pi * f * t + 1.3 * np.exp(-t * 3.5) * np.sin(2 * np.pi * f * t) + tine)
-        return x * (.75 * np.exp(-t * 1.6) + .25 * np.exp(-t * .4)) * env(len(t), .003, .08)
+        return x * (.75 * np.exp(-t * 1.6) + .25 * np.exp(-t * .4)) * adsr(t, d, .003, 1, 1, .15)
 
     def bell(self, m, d):
         t, f = seconds(d), hz(m)
@@ -127,28 +140,30 @@ class Voices:
             return self.bell(m, max(d, .6))
         if kind == "keys":
             return self.epiano(m, d)
-        t = seconds(d)
+        t = seconds(d + .12)
         slide = np.clip(slide_from * np.exp(-t * 45), -3, 3)
-        vibrato = .22 * np.sin(2 * np.pi * 5.8 * t) * np.clip((t - .16) / .15, 0, 1)
+        vibrato = .2 * np.sin(2 * np.pi * 5.6 * t) * np.clip((t - .2) / .35, 0, 1)
+        swell = 1 + .18 * np.sin(np.clip(t / d, 0, 1) * np.pi) if d > .5 else 1
         f = hz(m + slide + vibrato)
         if kind == "square":
-            return filt(self.pulse(f, t, .25), 7000) * env(len(t), .003, .03)
+            return filt(self.pulse(f, t, .25), 7000) * adsr(t, d, .003, .12, .7, .05)
         if kind == "soft":
             phase = 2 * np.pi * np.cumsum(f) / SR
             x = np.sin(phase) + .22 * np.sin(2 * phase) + .1 * np.sin(3 * phase)
             breath = filt(self.rng.standard_normal(len(t)), [1500, 5000], "bandpass") * .04
-            return (x + breath) * env(len(t), .03, .08)
+            return (x + breath) * swell * adsr(t, d, .045, .3, .85, .11)
         x = self.saw(f, t) + self.saw(f * 1.006, t) + .6 * self.saw(f * .5, t) + .5 * np.sign(self.saw(f * .997, t))
-        return filt(np.tanh(x * 1.1), 5200) * env(len(t), .006, .05)
+        return opening(np.tanh(x * 1.1), 6500, 2600, .35 + .65 * np.exp(-t * 4)) * swell * adsr(t, d, .010, .2, .78, .10)
 
-    def supersaw(self, notes, d, cut=3500, attack=.08):
-        t = seconds(d)
+    def supersaw(self, notes, d, cut=3500, attack=.18):
+        t = seconds(d + .4)
         out = np.zeros((len(t), 2))
         for m in notes:
             for k, detune in enumerate((-.13, -.07, -.02, .03, .08, .14)):
                 out[:, k % 2] += self.saw(hz(m + detune), t)
         for c in (0, 1):
-            out[:, c] = filt(out[:, c], cut) * env(len(t), attack, .12)
+            shape = .3 + .7 * np.sin(np.clip(t / (d + .4), 0, 1) * np.pi)
+            out[:, c] = opening(out[:, c], cut, cut * .4, shape) * adsr(t, d, min(attack, d / 3), 1, .9, .38)
         return out / len(notes)
 
     # --- drums ---
@@ -235,6 +250,10 @@ class Arranger:
                 self.sampled[slot] = self.bank_entry(slot, name)
             own[slot] = fallback(slot, name)
         self.voices = Voices(np.random.default_rng(song["seed"]), own)
+        sung = [pitch + shift for _bar, _name, shift, section in timeline(song)
+                for _start, _length, pitch in parse_lead(section["lead"], len(section["chords"]), song["beats"])]
+        self.melody_middle = float(np.median(sung)) if sung else 77
+        self.feel = Feel(song, self.melody_middle)
         self.bars = total_bars(song)
         self.ring = song["ending"] == "ring"
         end = self.bars * self.beats + (2 * self.beats if self.ring else 0)
@@ -258,12 +277,12 @@ class Arranger:
     def span(self, beat, beats):
         return self.time(beat + beats) - self.time(beat)
 
-    def put(self, bus, signal, beat, gain=1.0, pan=0.0):
+    def put(self, bus, signal, beat, gain=1.0, pan=0.0, late=0.0):
         if gain <= 0:
             return
         if bus not in self.buses:
             self.buses[bus] = np.zeros((self.length, 2), np.float32)
-        i = int(self.time(beat) * SR)
+        i = max(0, int((self.time(beat) + late) * SR))
         if i >= self.length:
             return
         n = min(len(signal), self.length - i)
@@ -287,33 +306,46 @@ class Arranger:
             self.cached += sound.nbytes
         return self.cache[slot]
 
-    def sample(self, slot, bus, beat, held, pitch, gain, pan=0.0):
+    def sample(self, slot, bus, beat, held, pitch, gain, pan=0.0, late=0.0, push=1.0, joined=False):
         """Play one SoundFont note, if this part uses one. Loudness goes in as velocity, as a player would."""
         if slot not in self.sampled:
             return False
         bank, program, _octaves = self.sampled[slot]
-        velocity = max(8, min(127, round(min(1, .35 + .6 * gain) * 127 / 6) * 6))
-        held = round(max(.03, held), 3)
-        note = self.take(lambda: self.bank.note(bank, program, pitch, velocity, held),
-                         "sf2", bank, program, pitch, velocity, held, variants=1)
-        self.put(bus, note, beat, 1.0, pan)
+        velocity = max(8, min(127, round(min(1, .32 + .56 * gain) * push * 127 / 5) * 5))
+        held, human = round(max(.03, held), 2), self.feel.amount
+        name = self.song["sounds"]["lead" if slot == "harmony" and self.voices.sounds["harmony"] == "same" else slot]
+        shape = (0, 0, 0, 0)
+        if human and name in SUSTAINED:  # attack, swell, vibrato, scoop
+            shape = (.05 if joined else .16 if slot == "pad" else .012, round(4 * human, 1) if held > .45 else 0,
+                     round(13 * human) if name in SOLO and held > .4 and slot != "pad" else 0,
+                     round(28 * human) if name in SOLO and slot in ("lead", "harmony") and not joined else 0)
+        note = self.take(lambda: self.bank.note(bank, program, pitch, velocity, held, *shape),
+                         "sf2", bank, program, pitch, velocity, held, shape, variants=1)
+        self.put(bus, note, beat, 1.0, pan, late)
         return True
 
     def melody_shift(self, slot):
-        """Semitones that bring a high melody into a lower instrument's range."""
-        return 12 * self.sampled[slot][2] if slot in self.sampled else 0
+        """Whole octaves, in semitones, that bring this song's melody into the instrument's range."""
+        if slot not in self.sampled:
+            return 0
+        middle = 77 + 12 * self.sampled[slot][2]
+        return 12 * round((middle - (77 if slot == "arp" else self.melody_middle)) / 12)
 
-    def play(self, part, name, make, beat, beats, pitch, gain, pan=0.0, bus=None, args=()):
-        length = round(self.span(beat, beats), 4)
-        if not self.sample(part, bus or part, beat, length, pitch, gain, pan):
+    def play(self, part, name, make, beat, beats, pitch, gain, pan=0.0, bus=None, args=(), late=0.0):
+        """late: seconds behind the rest of the chord."""
+        length = round(self.span(beat, beats), 2)
+        push = self.feel.push(part, beat)
+        late += self.feel.late(part, beat)
+        if not self.sample(part, bus or part, beat, length, pitch, gain, pan, late, push):
             sound = self.take(lambda: make(pitch, length, *args), name, pitch, length, *args)
-            self.put(bus or part, sound, beat, gain, pan)
+            self.put(bus or part, sound, beat, gain * push, pan, late)
         self.notes.append((part, float(beat), float(beats), pitch, min(1, .35 + .6 * gain)))
 
     def hit(self, name, beat, gain, pan=0.0):
         pitch = {"kick": 36, "snare": 38, "hat": 42, "open": 46, "crash": 49}[name]
-        if not self.sample("kit", "drums", beat, .35 if name == "open" else 1.5, pitch, gain):
-            self.put("drums", self.take(lambda: self.voices.drum(name), "drum", name), beat, gain, pan)
+        late, push = self.feel.late("drums", beat, "snare" if name == "snare" else "hat" if name in ("hat", "open") else "kick"), self.feel.push("drums", beat)
+        if not self.sample("kit", "drums", beat, .35 if name == "open" else 1.5, pitch, gain, 0, late, push):
+            self.put("drums", self.take(lambda: self.voices.drum(name), "drum", name), beat, gain * push, pan, late)
         self.notes.append(("drums", float(beat), .1, pitch, min(1, .3 + .7 * gain)))
 
     # --- parts ---
@@ -334,8 +366,9 @@ class Arranger:
                 self.hit("snare", at, .35 + .06 * k)
                 f = (220, 220, 180, 180, 140, 140, 100, 100)[k]
                 pitch = {220: 50, 180: 47, 140: 45, 100: 41}[f]
-                if not self.sample("kit", "drums", at, 1.0, pitch, .7):
-                    self.put("drums", self.take(lambda: self.voices.tom(f), "tom", f), at, .7, (k - 3.5) / 6)
+                late, push = self.feel.late("drums", at), self.feel.push("drums", at)
+                if not self.sample("kit", "drums", at, 1.0, pitch, .7, 0, late, push):
+                    self.put("drums", self.take(lambda: self.voices.tom(f), "tom", f), at, .7 * push, (k - 3.5) / 6, late)
                 self.notes.append(("drums", at, .1, pitch, .8))
                 continue
             for name, grid in pattern.items():
@@ -355,7 +388,8 @@ class Arranger:
             for at, up in ((0, 0), (1, 0), (1.5, 1), (2.5, 1), (3, 0), (3.5, 1)):
                 if at < beats:
                     for i, m in enumerate(reversed(notes) if up else notes):
-                        self.play("guitar", "string", self.voices.pluck, start + at + i * .02, min(1, beats - at), m, .38 if up else .5, .1)
+                        self.play("guitar", "string", self.voices.pluck, start + at, min(1, beats - at), m, .38 if up else .5, .1,
+                                  late=i * .009 + self.feel.spread(0, .006) * i)
             return
         power = lambda at, length, mute, gain: self._power(start + at, length, root, mute, gain)
         if style == "sustain":
@@ -372,10 +406,11 @@ class Arranger:
 
     def _power(self, at, beats, root, mute, gain):
         length = round(self.span(at, beats), 4)
+        late, push = self.feel.late("guitar", at), self.feel.push("guitar", at)
         if "guitar" not in self.sampled:
-            self.put("guitar", self.take(lambda: self.voices.guitar(root, length, mute), "power", root, length, mute), at, gain)
+            self.put("guitar", self.take(lambda: self.voices.guitar(root, length, mute), "power", root, length, mute), at, gain * push, 0, late)
         for i in (0, 7, 12):
-            self.sample("guitar", "guitar", at, length * (.45 if mute else 1), root + i, gain)
+            self.sample("guitar", "guitar", at, length * (.45 if mute else 1), root + i, gain, 0, late + i / 12 * self.feel.spread(.002, .010), push)
             self.notes.append(("guitar", float(at), float(beats), root + i, .6 if mute else .85))
 
     def bass(self, style, start, beats, chord, shift, key):
@@ -405,16 +440,19 @@ class Arranger:
             "stabs": [(a, .4, .55) for a in (0, .75, 1.5, 2.5, 3.25) if a < beats],
         }.get(style, [])
         for at, length, gain in hits:
+            step = self.feel.spread(.004, .016 if style in ("block", "ballad") else .008)  # fingers don't land together
+            length *= 1 - self.feel.spread(0, .1)
             for i, m in enumerate(notes):
-                self.play("keys", "epiano", self.voices.epiano, start + at, length, m, gain, (i - 1) * .2)
+                top = 1.08 if i == len(notes) - 1 else .94  # the top note carries
+                self.play("keys", "epiano", self.voices.epiano, start + at, length, m, gain * (top if self.feel.amount else 1), (i - 1) * .2, late=i * step)
 
     def pad(self, start, beats, chord, shift, gain):
         notes = tuple(n + shift for n in chord.voicing())
-        length = round(self.span(start, beats), 4)
+        length, late = round(self.span(start, beats), 4), self.feel.late("pad", start)
         if "pad" not in self.sampled:
-            self.put("pad", self.take(lambda: self.voices.supersaw(notes, length), "pad", notes, length), start, gain)
+            self.put("pad", self.take(lambda: self.voices.supersaw(notes, length), "pad", notes, length), start, gain, 0, late)
         for m in notes:
-            self.sample("pad", "pad", start, length, m, gain)
+            self.sample("pad", "pad", start, length + .06, m, gain, 0, late + self.feel.spread(0, .02), self.feel.push("pad", start))
             self.notes.append(("pad", float(start), float(beats), m, .5))
 
     def arp(self, start, beats, chord, shift, gain):
@@ -431,27 +469,29 @@ class Arranger:
             at = start + s / 4
             ring = .5 / self.beat  # half a second, whatever the tempo
             m, pan = run[s % 8] + self.melody_shift("arp"), .6 if s % 2 else -.6
-            if not self.sample("arp", "arp", at, .3, m, gain * 1.5, pan):
-                self.put("arp", self.take(lambda: make(m, .5), "arp", m), at, gain, pan)
+            late, push = self.feel.late("arp", at), self.feel.push("arp", at)
+            if not self.sample("arp", "arp", at, .3, m, gain * 1.5, pan, late, push):
+                self.put("arp", self.take(lambda: make(m, .5), "arp", m), at, gain * push, pan, late)
             self.notes.append(("arp", float(at), min(.25, ring), m, min(1, .3 + gain)))
 
     def lead(self, start, notes, shift, level, harmony, key):
         previous, ended = None, None
-        for at, length, pitch in notes:
+        for (at, length, pitch), (hold, joined) in zip(notes, self.feel.phrase(notes)):
             m = pitch + shift
             slide = (previous - m) if previous is not None and ended == at else -1.0
-            seconds_long = round(self.span(start + float(at), float(length)) * .97, 4)
+            seconds_long = round(self.span(start + float(at), float(length)) * hold, 4)
             beat = start + float(at)
+            late, push = self.feel.late("lead", beat), self.feel.push("lead", beat, pitch)
             move = self.melody_shift("lead")
-            if not self.sample("lead", "lead", beat, seconds_long, m + move, .8 * level):
-                self.put("lead", self.voices.lead(m, seconds_long, slide), beat, level)
+            if not self.sample("lead", "lead", beat, seconds_long, m + move, .8 * level, 0, late, push, joined):
+                self.put("lead", self.voices.lead(m, seconds_long, slide), beat, level * push, 0, late)
             self.notes.append(("lead", beat, float(length) * .97, m + move, min(1, .8 * level)))
             if harmony:
                 h = key.step(pitch, -2) + shift  # a third below, inside the key
                 voice = "lead" if self.voices.sounds["harmony"] == "same" else "harmony"
                 h += self.melody_shift(voice)
-                if not self.sample(voice, "lead", beat, seconds_long, h, .8 * level * harmony, .5):
-                    self.put("lead", self.voices.lead(h, seconds_long, -1.0, voice), beat, level * harmony, .5)
+                if not self.sample(voice, "lead", beat, seconds_long, h, .8 * level * harmony, .5, late + self.feel.late("harmony", beat), push, joined):
+                    self.put("lead", self.voices.lead(h, seconds_long, -1.0, voice), beat, level * harmony * push, .5, late + self.feel.late("harmony", beat))
                 self.notes.append(("harmony", beat, float(length) * .97, h, min(1, .8 * level * harmony)))
             previous, ended = m, at + length
 
