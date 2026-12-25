@@ -33,10 +33,14 @@ class Data(unittest.TestCase):
                 self.assertIn(drum, character.DRUMS, name)
                 self.assertEqual(len(line), 16, (name, drum))
             self.assertIn(groove["bass"], {**menu.BASSLINES, **menu.PLAIN_BASS}, name)
-        for _words, (groove, bass, quiet, loud, color, _traits) in menu.GENRES:
+        for words, (groove, bass, quiet, loud, color, _traits, *twist) in menu.GENRES:
+            for drum, line in (twist[0].get("beat", {}) if twist else {}).items():
+                self.assertIn(drum, character.DRUMS, words)
+                self.assertIn(len(line), (0, 16), (words, drum))
             self.assertLessEqual({groove}, {None, *menu.GROOVES})
             self.assertLessEqual({bass}, {None, *menu.BASSLINES, *menu.PLAIN_BASS})
-            self.assertLessEqual({quiet, loud}, {None, *menu.RIFFS})
+            for riff in (quiet, loud):
+                self.assertLessEqual({riff} if riff is None or isinstance(riff, str) else set(riff), {None, *menu.RIFFS})
             self.assertIn(color, menu.COLORS)
 
     def test_the_instructions_offer_exactly_this_menu(self):
@@ -64,6 +68,44 @@ class Requests(unittest.TestCase):
         self.assertIn("chainsaw", song["sections"]["chorus"]["riff"])
         self.assertGreater(song["character"]["dark"], .8)
 
+    def test_the_longer_name_wins(self):
+        for text, groove, riff in (("djent", "machine", "djent"), ("crabcore", "double_kick", ("power_chords", "trance")), ("goth rock", "drum_machine", "wall"), ("pop punk", "punk", "power_chords"),
+                                   ("post-punk", "drum_machine", "wall"), ("melodic death metal", "double_kick", "gallop"), ("death metal", "blast", "tremolo"), ("dubstep", "half_time", None), ("dub", "one_drop", None),
+                                   ("dub techno", "four_floor", "raindrops"), ("deep house", "four_floor", None), ("minimal techno", "four_floor", "raindrops"), ("bluegrass", "train", "picking"), ("country rock", "rock", "power_chords"), ("folk punk", "punk", "power_chords"), ("happy hardcore", "four_floor", ("trance", "stabs")), ("witch house", "half_time", "wall"), ("hard rock", "rock", "power_chords"), ("reggaeton", "dembow", None),
+                                   ("ska punk", "ska", "power_chords"), ("synthpop", "gated", "raindrops"), ("latin jazz", "latin", None), ("afrobeats", "afro", None), ("cyberpunk", "gated", "stabs"), ("spaghetti western", "train", "surf"),
+                                   ("doom metal", "doom", "doom"), ("stoner rock", "doom", "doom"), ("folk metal", "double_kick", "wall")):
+            found = menu.heard(text)
+            self.assertEqual([(f[0], f[3]) for f in found], [(groove, riff)], text)
+
+    def test_djent_drifts_and_the_kick_follows_it(self):
+        song = plan("djent", sections=[{"name": "chorus", "chords": ["Dm"] * 4, "energy": 9, "lead_role": "none"}], order=["chorus"])
+        section = song["sections"]["chorus"]
+        guitar = next(v for k, v in section["riff"].items() if k in ("crunch", "chainsaw"))
+        hits = {int(at * 4) for at, *_ in character.parse_riff(guitar, 4)}
+        beat = "".join(section["beat"][bar % len(section["beat"])]["kick"] for bar in range(4))
+        self.assertEqual({i for i, c in enumerate(beat) if c == "9"}, hits)
+        self.assertNotEqual(beat[:16], beat[16:32])
+
+    def test_a_drumless_style_does_not_silence_another(self):
+        self.assertTrue(kicks(plan("djent with ambient breaks", groove="none")))
+        self.assertNotIn("beat", plan("ambient", groove="rock")["sections"]["chorus"])
+
+    def test_subgenres_change_their_groove(self):
+        deep, hard = plan("deep house"), plan("hard techno")
+        self.assertLess(deep["bpm"], 126)
+        self.assertGreater(hard["bpm"], 137)
+        self.assertNotEqual(deep["sections"]["chorus"]["beat"], hard["sections"]["chorus"]["beat"])
+        self.assertNotIn("clap", hard["sections"]["chorus"]["beat"][0])
+
+    def test_trap_is_not_metal(self):
+        words = "dark trap beat, eerie bells, heavy 808s, fast hats"
+        sections = [{"name": "drop", "chords": ["Dm"] * 4, "energy": 9, "lead_role": "none", "riff": "tremolo"}]
+        drop = plan(words, sections=sections, order=["drop"], bass="sliding_808")["sections"]["drop"]
+        self.assertEqual(list(drop["riff"]), ["808"])
+        self.assertEqual(drop["lead_role"], "sing")
+        for wanted in ("trap metal", "trap with heavy guitars"):
+            self.assertTrue({"chainsaw", "crunch"} & set(plan(wanted, sections=sections, order=["drop"])["sections"]["drop"]["riff"]), wanted)
+
     def test_a_blend_takes_from_both(self):
         song = plan("goth reggae", groove="boom_bap", bass="dub")
         self.assertEqual(kicks(song)[0], "........9.......")  # reggae's beat
@@ -76,7 +118,7 @@ class Requests(unittest.TestCase):
         self.assertEqual(plan("jazz with straight eighths", genre="Jazz")["swing"], 0)
 
     def test_everyday_words_are_not_genres(self):
-        for text, count in (("the trap door in the old house by the jungle", 0), ("dark house music for a trap door", 1), ("house", 1), ("a drill song about rain", 1)):
+        for text, count in (("the trap door in the old house by the jungle", 0), ("dark house music for a trap door", 1), ("house", 1), ("a drill song about rain", 1), ("sweaty funk, tight drums, late night", 1), ("a kiss on the old rock, waves and wind", 0)):
             self.assertEqual(len(menu.heard(text, "Song")), count, text)
         self.assertEqual(len(menu.heard("the trap door in the old house", "Trap")), 1)  # the model heard trap too
 

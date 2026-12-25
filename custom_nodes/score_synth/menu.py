@@ -11,7 +11,7 @@ from .feel import STRAIGHT
 
 # ---------- grooves ----------
 # beat: what always plays. pool: {drum: (how many to add per song, steps to choose from, how hard)}.
-# last: laid over every fourth bar. light: drums kept when the energy is low. bpm: where it feels right.
+# lock: the kick plays the guitar's rhythm. last: laid over every fourth bar. light: drums kept when the energy is low. bpm: where it feels right.
 
 def _groove(beat, pool=None, last=None, light=("kick", "hat"), **rest):
     return {"beat": beat, "pool": pool or {}, "last": last or {}, "light": light, "swing": 0, "feel": "natural", "comp": {}, "mix": {}, **rest}
@@ -44,6 +44,23 @@ GROOVES = {
     "heartbeat": _groove({"kick": "8..5............"}, {"rim": (1, (6, 9, 10, 13), 6)}, {"low_tom": "............7.7."}, ("kick",), bpm=(60, 110), feel="tight", kits=("studio", "power", "808"), bass="growl"),
     "ritual": _groove({"kick": "9.......8.......", "low_tom": "7..6..7....6..7.", "mid_tom": "..4.......5..5.."}, {"snare": (1, (12,), 8)}, {"low_tom": "8.8.8.8.99999999"}, ("low_tom",), bpm=(70, 140), kits=("orchestral", "power"), bass="long"),
     "soft": _groove({"kick": "5.........3.....", "rim": "....4.......4...", "hat": "3.2.3.2.3.2.3.2."}, bpm=(56, 130), feel="loose", kits=("brush", "studio"), bass="long", mix={"drums": .5}),
+    "machine": _groove({"kick": "9...............", "snare": "........9.......", "china": "6...6...6...6..."}, None, {"snare": "..............99"}, ("snare", "china"), bpm=(96, 150), feel="tight", kits=("power",), bass="follow", lock=True),
+    "half_time": _groove({"kick": "9...............", "snare": "........9.......", "hat": "6..5..6...5..5.."}, {"kick": (1, (3, 6, 7, 10, 11, 14), 8), "roll": (1, (6, 10, 14), 0)}, {"snare": "..............7."}, ("hat",), bpm=(134, 152), feel="tight", kits=("dance", "electronic", "power"), bass="wobble", pump=.5),
+    "two_step": _groove({"kick": "9.........8.....", "snare": "....9.......9...", "hat": "..7..47...7..47."}, {"rim": (2, (3, 7, 9, 11, 15), 4), "kick": (1, (7, 11, 13), 6)}, {"open": "..............6."}, ("hat",), bpm=(124, 140), swing=.3, feel="tight", kits=("dance", "electronic"), bass="dub", pump=.4),
+    "dembow": _groove({"kick": "9...8...9...8...", "snare": "...8..8....8..8.", "hat": "5.4.5.4.5.4.5.4."}, {"rim": (1, (2, 5, 10, 13), 4)}, {"snare": "............8.88"}, bpm=(82, 106), feel="tight", kits=("dance", "808"), bass="tresillo"),
+    "afro": _groove({"kick": "9.....6...8.....", "rim": "7..7..7...7.7...", "shaker": "6354635463546354"}, {"conga": (2, (2, 5, 9, 11, 14, 15), 6), "conga_low": (1, (4, 8, 13), 6)}, {"snare": "............6.66"}, ("shaker", "rim"), bpm=(94, 124), feel="loose", kits=("studio", "dance"), bass="tresillo",
+                    comp={"guitar": ["..6.6..5..6.5..6", "..6.6..5..6..6.."]}, sounds={"guitar": "clean_guitar"}, mix={"guitar": .7}),
+    "funk": _groove({"kick": "9..7......9.....", "snare": "....9.......9...", "hat": "8565856585658565"}, {"kick": (1, (2, 6, 7, 11, 13), 7), "snare": (2, (7, 9, 11, 15), 2)}, {"open": "..............7."}, bpm=(86, 126), feel="natural", kits=("studio", "room"), bass="funk",
+                    comp={"guitar": ["5.8.55.85.8.55.8", "5.8.55.8..8.58.5"]}, sounds={"guitar": "clean_guitar", "bass": "slap_bass"}, mix={"guitar": .6, "bass": 1.2}),
+    "train": _groove({"kick": "8.......8.......", "snare": "4363436343634363"}, None, {"snare": "............6787"}, ("kick",), bpm=(84, 190), feel="loose", kits=("brush", "studio"), bass="two_feel",
+                     comp={"guitar": ["5...8.5.5...8.5."]}, sounds={"guitar": "steel_guitar", "bass": "upright_bass"}, mix={"drums": .65}),
+    "shuffle": _groove({"kick": "9.......9.......", "snare": "....9.......9...", "ride": "7...7.5.7...7.5."}, {"kick": (1, (6, 10, 14), 7), "snare": (1, (6, 10), 2)}, {"snare": "............9.7."}, ("kick", "ride"), bpm=(62, 190), swing=.65, feel="loose", kits=("studio", "room", "brush"), bass="boogie"),
+    "ska": _groove({"kick": "9.......9.......", "snare": "....9.......9...", "hat": "4.7.4.7.4.7.4.7."}, {"kick": (1, (6, 10, 14), 7)}, {"snare": "............9.99"}, bpm=(118, 184), kits=("studio", "room"), bass="walk",
+                   comp={"guitar": ["..9...9...9...9."], "keys": ["..6...6...6...6."]}, sounds={"guitar": "clean_guitar", "keys": "organ"}, mix={"guitar": .8}),
+    "latin": _groove({"rim": "7..7..7...7.7...", "conga": "..5...66..5...66", "conga_low": "......5.......5.", "cowbell": "6...4.4.6...4.4.", "kick": "......7.....7..."}, {"conga": (1, (3, 9, 11), 4)}, {"mid_tom": "............7.77"}, ("conga", "conga_low", "rim"), bpm=(80, 116), feel="loose", kits=("studio",), bass="tumbao",
+                     comp={"keys": ["8.8.88.8.8.88.8.", "8..8.88.8.88.8.."]}, sounds={"keys": "piano", "bass": "upright_bass"}, mix={"keys": .9}),
+    "motorik": _groove({"kick": "9.9...9.9.9...9.", "snare": "....9.......9...", "hat": "7.5.7.5.7.5.7.5."}, None, {"open": "..............6."}, bpm=(118, 172), feel="tight", kits=("studio", "room"), bass="root_notes"),
+    "march": _groove({"kick": "9.......9.......", "snare": "8.558.558.558.55"}, None, {"snare": "8.558.55rrrrrrrr"}, bpm=(80, 132), kits=("orchestral", "studio"), bass="long"),
     "none": _groove({}, bpm=(50, 220), kits=(), bass="none"),
 }
 
@@ -58,11 +75,27 @@ BASSLINES = {
     "growl": ("reese", 28, ("R:2.5 R:.5m 3:1g", "R:1.5 b2:1.5g R:1g", "R:2.5 R:.5m 5:1g", "R:1.5 3:.5g A:2g", "R:3 A:1g")),
     "funk": (None, 28, ("R:.75 8:.25m -:.5 7:.25 8:.25 8:.5 -:.5 b5:.5 5:.5", "R:.75 8:.25m -:.5 5:.25 7:.25 8:.5 -:1 A:.5", "R:.5 R:.25m 8:.5 7:.25 -:.5 5:.5 -:.5 4:.5 A:.5", "R:.75 8:.25m -:.25 7:.25 R:.5 3:.5 4:.25 -:.25 5:.5 A:.5")),
     "two_feel": (None, 28, ("R:1.5 5:.5 5:1.5 R:.5", "R:1.5 5:.5 5:1.5 A:.5")),
+    "wobble": ("reese", 28, ("R:1 R:.25*4 8:.5g R:.5g R:.25*4", "R:.5 R:.25*2 R:1 3:.5g R:.5g R:.25*4", "R:1.5 b2:.5g R:.25*4 8:1g", "R:.25*4 R:1 b5:.5g 4:.5g A:1g")),
+    "tresillo": (None, 28, ("R:.75*2 5:.5 R:.75*2 5:.5", "R:.75*2 5:.5 R:.75*2 A:.5", "R:1.5 5:.5 R:.75*2 3:.5")),
+    "tumbao": (None, 28, ("-:1.5 5:1.5 8:1", "-:1.5 5:1.5 N:1", "R:1.5 5:1.5 N:1")),
+    "boogie": (None, 28, ("R:1 3:1 5:1 6:1", "8:1 7:1 6:1 5:1", "R:.5*2 3:1 5:.5*2 6:1", "R:1 3:1 5:1 A:1")),
 }
 PLAIN_BASS = {"root_notes": "8", "pulse": "octave", "long": "long", "walk": "walk", "follow": "riff", "none": "none"}
 
 HEAVY = "heavy"  # chainsaw or crunch, depending on the grit
+def _drift(cell):
+    """Four bars of an odd-length pattern running against the beat until it is cut off. One letter per 16th:
+    x mute, o open, b a half step up, . nothing."""
+    steps = [{"x": "R:.25m", "o": "R:.25", "b": "b2:.25", ".": "-:.25"}[cell[i % len(cell)]] for i in range(60)] + ["b5:.5d", "b2:.5"]
+    return tuple(" ".join(steps[i:i + 16]) for i in range(0, 62, 16))
+
+
 RIFFS = {
+    "djent": (HEAVY, 28, _drift("x.xx.o.") + _drift("xx.x..xb.o.") + _drift("x..x.xx.o") + _drift("xx.x.")),
+    "trance": ("supersaw", 57, ("R:.5s 5:.25s 8:.5s 5:.25s 7:.5s 5:.5s 8:.5s 3:.5s 5:.5s", "8:.25s*2 5:.25s 8:.25s 7:.5s 5:.5s 3:.25s*2 5:.25s 3:.25s 2:.5s R:.5s", "R:.25s 3:.25s 5:.25s 8:.25s R:.25s 3:.25s 5:.25s 8:.25s 7:.5s 5:.5s 3:.5s 5:.5s")),
+    "boogie": (HEAVY, 33, ("R:.5m*2 6:.5m*2 R:.5m*2 6:.5m*2", "R:1 -:.5 3:.5s 5:1s 6:.5s 5:.5s", "R:.5m*2 6:.5m*2 7:.5m*2 6:.5m*2")),
+    "surf": ("clean", 45, ("R:.25*4 3:.25*4 4:.25*4 3:.25*4", "8:.25*4 7:.25*4 5:.25*4 4:.25*4", "R:.5 b2:.5 3:.5 4:.5 5:.25*8", "5:.25*4 4:.25*4 3:.25*4 b2:.25*4")),
+    "picking": ("clean", 0, ("c1:.5r c3:.5r c2:.5r c4:.5r c3:.5r c2:.5r c4:.5r c3:.5r", "c1:.5r c2:.5r c3:.5r c2:.5r c4:1r c3:.5r c2:.5r", "c1:.5r c4:.5r c3:.5r c2:.5r c3:.5r c4:.5r c2:1r")),
     "tremolo": (HEAVY, 33, ("R:1t b2:.5t R:.5t 3:1t 2:.5t b2:.5t", "R:1t b5:.5t 4:.5t 3:.5t 2:.5t b2:1t", "b5:.5t 5:.5t b5:.5t 3:.5t 4:.5t b2:.5t R:1t", "R:.5t 3:.5t 2:.5t b2:.5t R:1t b5:1t")),
     "chug": (HEAVY, 33, ("R:.25m*4 b2:.5 R:.25m*4 b5:.5d R:.25m*2 b2:.5", "R:.25m*4 b2:.5 R:.25m*2 4:.5 3:.5 2:.5 b2:.5", "R:.5m R:.25m*2 3:.5 R:.5m R:.25m*2 b2:.5 R:.5m R:.5", "R:.25m*4 3:.5 R:.25m*2 b5:.5d 4:.5d 8:1p")),
     "gallop": (HEAVY, 33, ("R:.5m R:.25m*2 R:.5m R:.25m*2 R:.5m R:.25m*2 3:.5 4:.5", "R:.5m R:.25m*2 R:.5m R:.25m*2 5:1 4:.5 3:.5", "R:.5m R:.25m*2 3:.5m 3:.25m*2 4:.5m 4:.25m*2 A:1")),
@@ -77,6 +110,8 @@ RIFFS = {
     "stabs": ("supersaw", 57, ("R:.5 -:.25 R:.25 R:.5 -:.25 8:.5s 5:.25s R:.5s 8:1s", "R:.5 -:.25 R:.25 R:.5 -:.25 5:.5s 8:.25s 5:.5s 3:1s", "R:.5 -:.25 R:.25 R:.5 R:.5 R:.5m R:.25m*4 R:.5m")),
     "raindrops": ("glass", 0, ("-:.5 c4:1r c2:2.5r", "-:4", "-:1 c3:.75 c2:.75 c1:1.5", "-:2 c4:2r")),
 }
+
+IN_ORDER = {"djent": 4}  # riffs whose bars belong together: how many at a time
 
 # ---------- colors ----------
 # Pedals for each part, and how much of each trait the color brings.
@@ -93,44 +128,191 @@ COLORS = {
     "psychedelic": ({"keys": ["phaser", "tremolo", "delay"], "guitar": ["wah", "delay"], "lead": ["delay", "reverb"], "pad": ["phaser"], "acid": ["phaser", "delay"], "crunch": ["fuzz", "phaser"]}, {"space": .6, "unstable": .65}),
     "glossy": ({"lead": ["chorus", "delay"], "supersaw": ["chorus"]}, {"space": .25}),
     "broken_digital": ({"lead": ["fuzz", "delay"], "supersaw": ["fuzz"]}, {"grit": .85, "space": .1}),
+    "twang": ({"guitar": ["tremolo", "reverb"], "clean": ["tremolo", "reverb"], "lead": ["reverb"]}, {"space": .45}),
     "icy": ({"lead": ["chorus", "delay", "reverb"], "glass": ["phaser", "delay", "reverb"], "reese": ["phaser", "flanger"], "pad": ["phaser", "chorus"], "keys": ["delay", "reverb"]}, {"dark": .6, "space": .6}),
 }
 
 # ---------- what people call things ----------
-# words: (groove, bass, riff in quiet sections, riff in loud ones, color, traits). None = nothing to say about it.
+# words: (groove, bass, riff in quiet sections, riff in loud ones, color, traits). A riff can be two at once.
+# Then, for a style that is a twist on its groove, what it changes there: bpm, swing, kits, and beat {drum: steps, "" for none}. None = nothing to say about it.
 
+# The longest name wins, so "death metal" is not also "metal". Between equals, the first line does.
 GENRES = (
+    # metal
+    (r"crab ?core|electronic ?core|trance ?core", ("double_kick", "follow", ("chug", "trance"), ("power_chords", "trance"), "glossy", {"dark": .45, "grit": .85})),
+    (r"djent\w*|math ?(?:metal|core)|prog(?:ressive)?[ -]metal(?:core)?", ("machine", "follow", "raindrops", "djent", "raw", {"dark": .65, "grit": .85})),
+    (r"death ?core|slam(?:ming)?(?: death)?", ("slam", "follow", "chug", "slam", "filthy", {"dark": .8, "grit": 1})),
+    (r"metal ?core|melodic death ?metal|melodeath", ("double_kick", "follow", "chug", "gallop", "raw", {"dark": .7, "grit": .95})),
+    (r"death[ -]?doom|sludge metal|doom|stoner|funeral|drone metal", ("doom", "follow", "doom", "doom", "filthy", {"dark": .9, "grit": .9})),
+    (r"black ?gaze|atmospheric black ?metal", ("blast", "follow", "haunted", "tremolo", "dreamy", {"dark": .75, "grit": .9, "space": .9})),
     (r"death ?metal|black ?metal|grind ?core|brutal", ("blast", "follow", "chug", "tremolo", "filthy", {"dark": 1, "grit": 1})),
-    (r"doom|stoner|funeral", ("doom", "follow", "doom", "doom", "filthy", {"dark": .9, "grit": .9})),
-    (r"death ?core|metal ?core|djent|slam", ("slam", "follow", "chug", "slam", "filthy", {"dark": .8, "grit": 1})),
-    (r"nu[ -]?metal|industrial", ("slam", "follow", "chug", "sludge", "filthy", {"dark": .75, "grit": .9})),
+    (r"(?:symphonic|goth(?:ic)?|folk|viking|pirate) metal", ("double_kick", "follow", "chug", "wall", "goth", {"dark": .8, "grit": .85})),
+    (r"power metal|heavy metal|nwobhm|speed metal|hair metal|glam metal", ("double_kick", "follow", "gallop", "gallop", "raw", {"grit": .8})),
+    (r"nu[ -]?metal|rap[ -]?metal|groove metal", ("slam", "follow", "chug", "sludge", "filthy", {"dark": .75, "grit": .9})),
+    (r"industrial(?: (?:metal|rock))?|ebm|aggro ?tech", ("four_floor", "follow", "chug", "chug", "filthy", {"dark": .8, "grit": .9})),
+    (r"post[ -]?metal", ("doom", "follow", "haunted", "wall", "dreamy", {"dark": .75, "grit": .85, "space": .85})),
     (r"metal|thrash", ("double_kick", "follow", "chug", "gallop", "raw", {"dark": .7, "grit": .85})),
+    # rock
     (r"grunge|sludge|noise rock", ("rock", "follow", "sour_picking", "sludge", "raw", {"dark": .6, "grit": .75})),
-    (r"(?<!post-)(?<!post )punk|hard ?core|emo\b|screamo", ("punk", "follow", "power_chords", "power_chords", "raw", {"grit": .7})),
-    (r"goth(?:ic)?|post[ -]?punk|dark ?wave|cold ?wave|batcave|vampir\w*", ("drum_machine", "creeping", "haunted", "wall", "goth", {"dark": .85})),
+    (r"midwest emo|math ?rock", ("rock", "root_notes", "picking", "picking", "raw", {"grit": .4, "space": .2})),
+    (r"pop[ -]punk|skate ?punk|easy ?core", ("punk", "follow", "power_chords", "power_chords", "raw", {"dark": .15, "grit": .7})),
+    (r"ska[ -]?punk|third wave ska", ("ska", "walk", None, "power_chords", "raw", {"dark": .1, "grit": .6})),
+    (r"egg ?punk|synth ?punk", ("punk", "pulse", "squelch", "squelch", "broken_digital", {"grit": .7})),
+    (r"(?<!post-)(?<!post )(?<!steam)(?<!cyber)(?:punk|hard ?core|emo\b|screamo|oi!)", ("punk", "follow", "power_chords", "power_chords", "raw", {"grit": .7})),
+    (r"goth(?:ic)?(?: rock)?|post[ -]?punk|dark ?wave|cold ?wave|death ?rock|batcave|vampir\w*", ("drum_machine", "creeping", "haunted", "wall", "goth", {"dark": .85})),
     (r"shoe ?gaze", ("rock", "root_notes", "haunted", "wall", "dreamy", {"grit": .6, "dark": .4})),
-    (r"trap|drill|phonk|horror ?core|cloud rap", ("trap", "sliding_808", None, None, "icy", {"dark": .8, "grit": .5})),
-    (r"hyper ?pop|glitch ?core|nightcore|pc music|digicore", ("hyper", "sliding_808", None, "stabs", "broken_digital", {"dark": 0})),
-    (r"drum (?:and|&|n|'n'?) bass|d ?n ?b|jungle|break ?core|neuro ?funk", ("breaks", "growl", None, "raindrops", "icy", {"grit": .55})),
-    (r"ambient|drone|new age|meditat\w*", ("none", "none", "raindrops", "raindrops", "dreamy", {"space": 1, "grit": 0})),
-    (r"(?:dream|synth|vapor|chill|retro)[ -]?wave|dream ?pop|outrun", ("gated", "pulse", "raindrops", "raindrops", "dreamy", {})),
-    (r"reggae|rock ?steady|dance ?hall|roots|\bdub\b", ("one_drop", "dub", None, None, "dub", {})),
-    (r"acid jazz|trip[ -]?hop|psychedeli\w*", ("dusty_breaks", "funk", None, "squelch", "psychedelic", {"dark": .5, "grit": .35})),
-    (r"bossa(?: nova)?|samba", ("bossa", "two_feel", None, None, "clean", {})),
+    (r"post[ -]?rock", ("rock", "root_notes", "picking", "wall", "dreamy", {"grit": .5, "space": .9})),
+    (r"kraut ?rock|motorik|kosmische", ("motorik", "root_notes", None, "squelch", "psychedelic", {"grit": .3})),
+    (r"space ?rock|psych(?:edelic)?[ -]rock|acid rock", ("rock", "funk", "haunted", "sludge", "psychedelic", {"grit": .6, "space": .7})),
+    (r"surf(?:[ -](?:rock|music|guitar))?|spy (?:theme|music|movie)", ("rock", "root_notes", "surf", "surf", "twang", {"dark": .4, "grit": .3})),
+    (r"blues[ -]rock|southern rock|boogie|zz top", ("shuffle", "boogie", "boogie", "boogie", "raw", {"grit": .6})),
+    (r"rock ?(?:'?n'?|and|&) ?roll|rockabilly|psychobilly|doo[ -]?wop", ("shuffle", "boogie", None, "boogie", "twang", {"dark": .1, "grit": .45})),
+    (r"garage[ -]rock|hard rock|arena rock|glam(?: rock)?|classic rock", ("rock", "follow", "power_chords", "power_chords", "raw", {"grit": .7})),
+    (r"soft rock|yacht rock", ("funk", "root_notes", None, None, "clean", {"dark": .1, "grit": .05})),
+    (r"prog(?:ressive)? rock|art rock", ("rock", "funk", "picking", "power_chords", "psychedelic", {"grit": .5})),
+    (r"(?:indie|alt(?:ernative)?|college|j|jangle)[ -](?:rock|pop)|brit ?pop|new wave|power pop", ("rock", "root_notes", "picking", None, "raw", {"grit": .4})),
+    # hip hop and bass
+    (r"phonk|horror ?core|memphis rap", ("trap", "sliding_808", None, None, "worn_tape", {"dark": .85, "grit": .8})),
+    (r"trap|drill|cloud rap|crunk|rage beat|plugg", ("trap", "sliding_808", None, None, "icy", {"dark": .8, "grit": .5})),
+    (r"trip[ -]?hop|acid jazz|psychedeli\w*|down ?tempo", ("dusty_breaks", "funk", None, "squelch", "psychedelic", {"dark": .5, "grit": .35})),
+    (r"g[ -]?funk|west coast rap", ("boom_bap", "funk", None, None, "clean", {"dark": .35})),
+    (r"jazz rap|jazz[ -]?hop", ("boom_bap", "walk", None, None, "worn_tape", {"dark": .3})),
+    (r"east coast rap|gangsta rap|hard ?core (?:hip[ -]?hop|rap)", ("boom_bap", "root_notes", None, "haunted", "raw", {"dark": .75, "grit": .55})),
+    (r"electro ?funk|old[ -]?school (?:rap|hip[ -]?hop)|miami bass", ("drum_machine", "sliding_808", None, "stabs", "raw", {"grit": .35}, {"bpm": (104, 132), "kits": ("808",), "beat": {"kick": "9..9..9...9.....", "cowbell": "..5...5..5..5..."}})),
+    (r"hyphy|snap(?: music)?", ("trap", "sliding_808", None, "stabs", "glossy", {"grit": .3}, {"bpm": (90, 108)})),
+    (r"lo[ -]?fi|chill ?hop|boom ?bap|hip[ -]?hop|old school rap|rap", ("boom_bap", "funk", None, None, "worn_tape", {})),
+    (r"hyper ?pop|glitch ?core|night ?core|pc music|digicore|break ?core pop", ("hyper", "sliding_808", None, "stabs", "broken_digital", {"dark": 0})),
+    (r"future bass|kawaii bass", ("half_time", "sliding_808", None, "stabs", "glossy", {"dark": .1, "grit": .3})),
+    (r"(?:deep|uk|dungeon|minimal) dub ?step", ("half_time", "dub", None, "haunted", "dub", {"dark": .85, "grit": .25, "space": .6}, {"bpm": (138, 142), "swing": .1, "beat": {"hat": "..5..5....5..5..", "rim": "...4......4....."}})),
+    (r"(?:melodic|chill|emotional) ?dub ?step|chill ?step", ("half_time", "long", "picking", "stabs", "dreamy", {"dark": .3, "grit": .3, "space": .7})),
+    (r"riddim|tear ?out|brostep|death ?step", ("half_time", "wobble", None, "stabs", "filthy", {"dark": .85, "grit": 1}, {"bpm": (140, 150), "beat": {"hat": "", "china": "5...5...5...5..."}})),
+    (r"dub ?step|bass music", ("half_time", "wobble", None, None, "filthy", {"dark": .75, "grit": .85})),
+    (r"grime|eski(?:beat)?", ("half_time", "sliding_808", None, "stabs", "icy", {"dark": .75, "grit": .55}, {"bpm": (138, 142), "beat": {"kick": "9.....9...9.....", "clap": "............5..."}})),
+    (r"(?:atmospheric |liquid )(?:drum (?:and|&|n|'n'?) bass|d ?n ?b|funk|jungle)", ("breaks", "long", "raindrops", "raindrops", "dreamy", {"grit": .15, "space": .6})),
+    (r"neuro(?: ?funk)?|tech ?step|dark ?step", ("breaks", "growl", None, None, "filthy", {"dark": .85, "grit": .85}, {"bpm": (170, 178)})),
+    (r"jump[ -]?up(?: (?:drum (?:and|&|n) bass|d ?n ?b))?", ("breaks", "wobble", None, None, "filthy", {"grit": .8}, {"bpm": (172, 178)})),
+    (r"jungle|ragga ?core", ("breaks", "dub", None, "raindrops", "dub", {"grit": .45}, {"bpm": (158, 170), "swing": .1, "beat": {"kick": "9.9.......99....", "snare": "....9..5.5..9..5"}})),
+    (r"break ?core|drill (?:and|&|n) bass", ("breaks", "growl", None, "stabs", "broken_digital", {"grit": 1}, {"bpm": (170, 200), "beat": {"snare": "....9.rr.9..9rr9"}})),
+    (r"drum (?:and|&|n|'n'?) bass|d ?n ?b", ("breaks", "growl", None, "raindrops", "icy", {"grit": .55})),
+    (r"big ?beat|breaks|break ?beat", ("dusty_breaks", "funk", "squelch", "squelch", "filthy", {"grit": .7})),
+    # electronic
+    (r"speed garage|bassline(?: house)?|4x4 garage", ("four_floor", "wobble", None, "stabs", "raw", {"grit": .55}, {"bpm": (130, 140), "swing": .25})),
+    (r"future garage|night ?bus", ("two_step", "long", "raindrops", "haunted", "icy", {"dark": .65, "space": .85, "grit": .15}, {"beat": {"snare": "....6.......6..."}})),
+    (r"uk funky", ("afro", "dub", None, "stabs", "raw", {"grit": .3}, {"bpm": (126, 132), "kits": ("dance",)})),
+    (r"uk garage|ukg|2[ -]?step|two[ -]?step", ("two_step", "dub", None, "stabs", "icy", {"dark": .4, "grit": .2})),
+    (r"witch ?house", ("half_time", "sliding_808", "haunted", "wall", "goth", {"dark": .95, "grit": .7})),
     (r"acid (?:house|techno)", ("four_floor", "none", "squelch", "squelch", "raw", {"grit": .5})),
-    (r"house|techno|trance|disco|rave|edm", ("four_floor", "pulse", None, None, "glossy", {})),
-    (r"art[ -]?pop|experimental|avant", ("heartbeat", "growl", None, None, "worn_tape", {"grit": .5})),
-    (r"lo[ -]?fi|boom ?bap|hip[ -]?hop", ("boom_bap", "funk", None, None, "worn_tape", {})),
-    (r"jazz|swing|be-?bop|big band", ("swing", "walk", None, None, "clean", {})),
-    (r"ritual|tribal|pagan|viking|witch\w*", ("ritual", "long", None, None, "goth", {"dark": .8})),
+    (r"deep[ -](?:house|tech)|organic house|soulful house", ("four_floor", "dub", "raindrops", None, "dub", {"space": .5, "grit": .05}, {"bpm": (118, 125), "swing": .2, "beat": {"clap": "....6.......6...", "hat": "", "shaker": "4353435343534353"}})),
+    (r"chicago house|jackin'?(?: house)?|classic house|ghetto ?house|g[ -]house", ("four_floor", "funk", None, "stabs", "raw", {"grit": .4}, {"bpm": (118, 128), "swing": .15, "kits": ("808",), "beat": {"clap": "....8.......8..5", "rim": "...5..5....5..5."}})),
+    (r"tech[ -]house", ("four_floor", "funk", None, "squelch", "raw", {"grit": .3, "dark": .35}, {"bpm": (124, 129), "swing": .1, "beat": {"rim": "..5..5....5..5..", "conga": "...5..5....5...5", "hat": ""}})),
+    (r"prog(?:ressive)? house|melodic house", ("four_floor", "pulse", "raindrops", "trance", "dreamy", {"space": .6, "grit": .1}, {"bpm": (120, 128)})),
+    (r"tropical house|beach house music|balearic", ("four_floor", "tresillo", "picking", "raindrops", "clean", {"dark": 0, "grit": 0}, {"bpm": (98, 116), "beat": {"clap": "....6.......6...", "open": "", "conga": "..5..5....5..5.."}})),
+    (r"big[ -]room|electro ?house|complextro|festival edm", ("four_floor", "growl", None, "stabs", "filthy", {"grit": .8}, {"bpm": (126, 132), "beat": {"hat": ""}})),
+    (r"bass house|uk bass|fidget house|slap house|future house", ("four_floor", "wobble", None, "stabs", "filthy", {"grit": .65, "dark": .5}, {"bpm": (122, 128), "swing": .1})),
+    (r"lo[ -]?fi house|outsider house", ("four_floor", "long", "raindrops", None, "worn_tape", {"grit": .4}, {"bpm": (116, 126), "swing": .15, "kits": ("lofi",)})),
+    (r"piano house|gospel house|diva house|vocal house|hip[ -]?house", ("four_floor", "funk", None, None, "glossy", {"dark": 0}, {"bpm": (120, 127), "swing": .12, "beat": {"tambourine": "..5...5...5...5."}})),
+    (r"tribal house|latin house|afro[ -]?(?:house|tech)", ("four_floor", "tresillo", None, None, "clean", {"dark": .4, "space": .4}, {"bpm": (118, 126), "beat": {"clap": "", "conga": "..5..56...5..5.6", "conga_low": "....6..6....6...", "rim": "7..7..7...7.7..."}})),
+    (r"micro ?house|minimal house|minimal(?!is)(?: techno| tech)?", ("four_floor", "root_notes", "raindrops", "raindrops", "clean", {"dark": .4, "grit": .1, "space": .4}, {"bpm": (122, 130), "swing": .08, "kits": ("electronic",), "beat": {"kick": "8...8...8...8...", "clap": "", "hat": "..3..43...3..4.3", "rim": "...5......5..3.."}})),
+    (r"dub techno|ambient techno", ("four_floor", "long", "raindrops", "raindrops", "dub", {"space": .8, "grit": .1, "dark": .5}, {"bpm": (116, 126), "kits": ("electronic",), "beat": {"kick": "7...7...7...7...", "clap": "", "open": "..4...4...4...4."}})),
+    (r"detroit techno", ("four_floor", "pulse", None, "stabs", "icy", {"dark": .45, "grit": .3}, {"bpm": (124, 134), "kits": ("electronic", "808"), "beat": {"rim": "...6..6...6..6.."}})),
+    (r"melodic techno", ("four_floor", "pulse", "raindrops", "trance", "icy", {"dark": .6, "space": .6}, {"bpm": (120, 126), "beat": {"clap": "............5..."}})),
+    (r"hard ?groove|tribal techno", ("four_floor", "root_notes", None, None, "raw", {"dark": .5, "grit": .5}, {"bpm": (134, 144), "beat": {"clap": "", "conga": "5.56.55.5.56.556", "low_tom": "......6......6.."}})),
+    (r"(?:hard|industrial|warehouse|peak[ -]time|berlin|acid hard) techno|schranz", ("four_floor", "growl", None, "squelch", "filthy", {"dark": .85, "grit": .95}, {"bpm": (138, 156), "beat": {"clap": "", "ride": "..6...6...6...6.", "low_tom": "..5..5....5..5.."}})),
+    (r"techno|warehouse", ("four_floor", "pulse", None, "squelch", "raw", {"dark": .65, "grit": .5}, {"bpm": (126, 140), "kits": ("electronic", "dance"), "beat": {"clap": "", "rim": "...4..4....4..4.", "ride": "..4...4...4...4."}})),
+    (r"hard ?style|raw ?style", ("four_floor", "root_notes", None, "trance", "broken_digital", {"grit": .95}, {"bpm": (146, 158), "beat": {"clap": "", "hat": ""}})),
+    (r"gabber|speed ?core|hard ?core techno|terror ?core", ("four_floor", "root_notes", None, "stabs", "filthy", {"grit": 1, "dark": .8}, {"bpm": (170, 210), "beat": {"clap": "", "open": "..8...8...8...8."}})),
+    (r"happy hardcore|uk hardcore|makina|donk", ("four_floor", "pulse", None, ("trance", "stabs"), "glossy", {"dark": 0, "grit": .4}, {"bpm": (160, 178)})),
+    (r"(?:psy|goa|full[ -]on)[ -]?trance|dark ?psy", ("four_floor", "root_notes", "squelch", "squelch", "psychedelic", {"dark": .5, "space": .5}, {"bpm": (138, 150), "beat": {"clap": ""}})),
+    (r"hard trance|acid trance", ("four_floor", "pulse", "squelch", "trance", "raw", {"grit": .5}, {"bpm": (138, 150)})),
+    (r"(?:uplifting |vocal |epic |progressive )?trance", ("four_floor", "pulse", "raindrops", "trance", "glossy", {"space": .55}, {"bpm": (130, 142)})),
+    (r"euro ?dance|euro ?beat|hands ?up|bubblegum dance|italo dance", ("four_floor", "pulse", None, "trance", "glossy", {"dark": 0}, {"bpm": (128, 155)})),
+    (r"italo(?:[ -]disco)?|hi[ -]?nrg|space disco", ("four_floor", "pulse", None, "raindrops", "glossy", {"dark": .1, "space": .4}, {"bpm": (112, 130), "beat": {"clap": "....8.......8.88", "hat": "6565656565656565"}})),
+    (r"nu[ -]disco|french house|disco|boogie funk", ("four_floor", "funk", None, None, "glossy", {"dark": .05})),
+    (r"foot ?work|juke|ghetto ?tech", ("trap", "sliding_808", None, None, "raw", {"grit": .4}, {"bpm": (152, 164), "beat": {"kick": "9..9..9.9..9..9.", "clap": "............8...", "hat": "..6...6...6...6."}})),
+    (r"jersey club|baltimore club|club rap", ("dembow", "sliding_808", None, "stabs", "glossy", {"grit": .3}, {"bpm": (130, 142), "kits": ("dance",), "beat": {"kick": "9...9...9..9..9.", "snare": "", "clap": "....7.......7...", "hat": ""}})),
+    (r"house|rave|edm|club music", ("four_floor", "pulse", None, "stabs", "glossy", {}, {"bpm": (120, 130)})),
+    (r"electro[ -]?swing", ("four_floor", "walk", None, "stabs", "worn_tape", {"dark": .15, "grit": .2})),
+    (r"electro(?:clash)?", ("drum_machine", "pulse", None, "squelch", "raw", {"grit": .45})),
+    (r"idm|glitch", ("breaks", "long", "raindrops", "raindrops", "broken_digital", {"dark": .4})),
+    (r"chip ?tune|8[ -]?bit|video ?game music", ("rock", "pulse", None, None, "clean", {"grit": .1})),
+    (r"dark ?synth|cyber ?punk|horror ?synth", ("gated", "pulse", None, "stabs", "filthy", {"dark": .85, "grit": .8})),
+    (r"dark ambient", ("none", "none", "haunted", "haunted", "goth", {"dark": .95, "space": 1})),
+    (r"ambient|drone|new age|meditat\w*", ("none", "none", "raindrops", "raindrops", "dreamy", {"space": 1, "grit": 0})),
+    (r"(?:dream|synth|vapor|chill|retro)[ -]?wave|dream ?pop|outrun|synth ?pop", ("gated", "pulse", "raindrops", "raindrops", "dreamy", {})),
+    # Jamaica, Africa, Latin America
+    (r"dance ?hall|reggaeton|dembow|moombahton|perreo", ("dembow", "tresillo", None, None, "raw", {"grit": .3})),
+    (r"ska|rock ?steady", ("ska", "walk", None, None, "raw", {"dark": .05, "grit": .15})),
+    (r"reggae|roots|\bdub\b", ("one_drop", "dub", None, None, "dub", {})),
+    (r"baile funk|funk carioca|brazilian phonk|funk mandelao", ("dembow", "sliding_808", None, "stabs", "filthy", {"grit": .8, "dark": .5}, {"bpm": (126, 136), "beat": {"kick": "9..9..9...9.....", "snare": "...7..7...7.7...", "conga": "..5..5.5..5..5.5", "hat": ""}})),
+    (r"gqom", ("afro", "long", None, None, "raw", {"dark": .85, "grit": .5}, {"bpm": (124, 130), "kits": ("dance",), "beat": {"kick": "9..9....9..9....", "low_tom": "......7.......77", "rim": ""}})),
+    (r"ama ?piano", ("afro", "sliding_808", None, None, "clean", {"dark": .35, "space": .4}, {"bpm": (108, 116), "kits": ("dance",), "beat": {"kick": "7...7...7...7...", "low_tom": "...7..7..7....7."}})),
+    (r"kuduro|soca|calypso|zouk|kompa", ("dembow", "tresillo", None, None, "glossy", {"dark": 0}, {"bpm": (110, 162)})),
+    (r"bhangra|bollywood|desi", ("dembow", "tresillo", None, "stabs", "glossy", {"dark": .15}, {"bpm": (88, 112), "swing": .4, "beat": {"conga": "7..57.5.7..57.5.", "conga_low": "9.....8.9.....8."}})),
+    (r"arabic|middle eastern|desert rave|turkish|raqs", ("dembow", "tresillo", None, None, "raw", {"dark": .5, "space": .3}, {"bpm": (88, 116), "beat": {"kick": "", "snare": "", "conga_low": "9.....9.9.......", "conga": "..6.7...6.6.7.56", "tambourine": "4.4.4.4.4.4.4.4."}})),
+    (r"mariachi|ranchera|norte[nñ]o|corridos?|tejano", ("train", "two_feel", "picking", None, "clean", {"dark": .15, "grit": 0}, {"bpm": (92, 150)})),
+    (r"afro[ -]?beats?|high ?life|afro ?pop|soukous", ("afro", "tresillo", None, None, "clean", {"dark": .1})),
+    (r"salsa|mambo|cumbia|son cubano|latin(?: jazz)?|cha[ -]cha(?:[ -]cha)?|bachata|merengue", ("latin", "tumbao", None, None, "clean", {"dark": .15})),
+    (r"bossa(?: nova)?|samba|mpb", ("bossa", "two_feel", None, None, "clean", {})),
+    (r"tango|flamenco", ("march", "two_feel", "picking", "picking", "raw", {"dark": .55, "grit": .2})),
+    # roots, soul, jazz
+    (r"spaghetti western|western|desert (?:rock|blues)", ("train", "two_feel", "haunted", "surf", "twang", {"dark": .55})),
+    (r"blue ?grass|old[ -]time(?: music)?|appalachian|hoe ?down|jug band|new ?grass", ("train", "two_feel", "picking", "picking", "clean", {"dark": .1, "grit": 0}, {"bpm": (112, 170), "beat": {"kick": "", "snare": "", "rim": "....7.......7..."}})),
+    (r"honky[ -]?tonk|western swing|texas swing", ("shuffle", "two_feel", None, None, "twang", {"dark": .05, "grit": .1}, {"bpm": (96, 170), "beat": {"kick": "8.......8.......", "ride": "", "hat": "5...5.4.5...5.4."}})),
+    (r"country (?:ballad|waltz|soul)|countrypolitan", ("soft", "two_feel", "picking", None, "twang", {"dark": .25, "grit": .05}, {"bpm": (60, 92)})),
+    (r"(?:alt(?:ernative)?[ -]|bro[ -]|modern |red dirt )country|country[ -](?:rock|pop)|heartland rock|cow ?punk", ("rock", "root_notes", "picking", "power_chords", "twang", {"dark": .15, "grit": .4}, {"bpm": (84, 140)})),
+    (r"country (?:trap|rap)|hick ?hop", ("trap", "sliding_808", "picking", None, "twang", {"dark": .4, "grit": .4})),
+    (r"gothic country|dark country|southern gothic|murder ballad", ("train", "two_feel", "haunted", "haunted", "goth", {"dark": .85, "space": .6}, {"bpm": (72, 112)})),
+    (r"(?:outlaw |classic |old )?country|americana|cowboy song", ("train", "two_feel", None, None, "twang", {"dark": .1, "grit": .1}, {"bpm": (84, 160)})),
+    (r"folk[ -]rock|roots rock", ("rock", "root_notes", "picking", None, "clean", {"grit": .2}, {"bpm": (84, 140), "kits": ("studio",)})),
+    (r"folk[ -]punk", ("punk", "two_feel", "power_chords", "power_chords", "raw", {"dark": .25, "grit": .45})),
+    (r"(?:dark |neo)[ -]?folk", ("march", "long", "picking", "picking", "goth", {"dark": .85, "grit": .1, "space": .5}, {"bpm": (66, 104)})),
+    (r"nordic folk|norse|celtic punk", ("ritual", "long", "picking", None, "goth", {"dark": .7, "space": .7})),
+    (r"freak folk|psych(?:edelic)?[ -]folk|folktronica", ("dusty_breaks", "two_feel", "picking", "picking", "psychedelic", {"dark": .35, "grit": .1})),
+    (r"stomp(?: and| &)? ?(?:holler|clap)|indie folk", ("soft", "two_feel", "picking", "picking", "clean", {"grit": .1}, {"bpm": (84, 128), "beat": {"kick": "9...9...9...9...", "rim": "", "hat": "", "tambourine": "....6.......6...", "clap": "....6.......6..."}})),
+    (r"sea shant(?:y|ies)|pirate", ("march", "two_feel", None, None, "raw", {"grit": .1}, {"bpm": (80, 116), "beat": {"kick": "9...9...9...9...", "snare": "", "clap": "....7.......7...", "low_tom": "8.......8......."}})),
+    (r"celtic|irish(?: (?:reel|jig|folk))?|scottish|ceilidh", ("train", "two_feel", "picking", None, "clean", {"dark": .2, "grit": 0}, {"bpm": (96, 130), "beat": {"kick": "7.......7.......", "snare": "", "low_tom": "7.455.457.455.45"}})),
+    (r"polka|oom[ -]?pah|klezmer|balkan(?: brass)?", ("ska", "two_feel", None, None, "raw", {"grit": .1}, {"bpm": (104, 150), "beat": {"hat": "", "snare": "..8...8...8...8.", "kick": "9...9...9...9..."}})),
+    (r"(?:acoustic |contemporary )?folk|singer[ -]songwriter|acoustic|campfire", ("soft", "two_feel", "picking", None, "clean", {"grit": .05})),
+    (r"delta blues|country blues|acoustic blues", ("shuffle", "none", "picking", "boogie", "worn_tape", {"dark": .5, "grit": .25}, {"bpm": (62, 100), "beat": {"kick": "8...8...8...8...", "snare": "", "ride": ""}})),
+    (r"slow blues|blues ballad", ("shuffle", "walk", "haunted", None, "raw", {"dark": .5, "grit": .35}, {"bpm": (56, 76)})),
+    (r"(?:chicago |electric |jump )?blues", ("shuffle", "boogie", None, "boogie", "raw", {"grit": .4})),
+    (r"afro ?funk|p[ -]?funk|funk\w*", ("funk", "funk", None, None, "psychedelic", {"dark": .15, "grit": .3})),
+    (r"neo[ -]?soul|r ?(?:&|n|and) ?b|quiet storm", ("boom_bap", "funk", None, None, "clean", {"grit": .1, "space": .3})),
+    (r"motown|northern soul|soul|gospel", ("funk", "funk", None, None, "raw", {"dark": .1, "grit": .15})),
+    (r"smooth jazz|elevator music|lounge", ("funk", "funk", None, None, "clean", {"dark": .05, "grit": 0}, {"bpm": (78, 104), "kits": ("studio",)})),
+    (r"jazz[ -](?:fusion|funk|rock)|fusion", ("funk", "funk", None, "squelch", "psychedelic", {"grit": .25}, {"bpm": (96, 132)})),
+    (r"(?:cool|modal|spiritual|ballad) jazz|jazz ballad", ("swing", "walk", None, None, "clean", {"dark": .35, "space": .3}, {"bpm": (64, 132), "kits": ("brush",)})),
+    (r"gypsy jazz|manouche|dixieland|ragtime|hot jazz|new orleans jazz", ("swing", "two_feel", None, None, "worn_tape", {"dark": .05}, {"bpm": (150, 230), "swing": .5, "kits": ("brush",)})),
+    (r"be-?bop|hard bop", ("swing", "walk", None, None, "clean", {}, {"bpm": (170, 260)})),
+    (r"free jazz|dark jazz|noir(?: jazz)?", ("swing", "walk", "haunted", None, "worn_tape", {"dark": .8, "space": .5})),
+    (r"jazz|swing|big band", ("swing", "walk", None, None, "clean", {})),
+    # screen, stage and everything else
+    (r"art[ -]?pop|experimental|avant\S*", ("heartbeat", "growl", None, None, "worn_tape", {"grit": .5})),
+    (r"city pop|k[ -]?pop|dance[ -]?pop|electro ?pop|j[ -]?pop", ("four_floor", "funk", None, "stabs", "glossy", {"dark": .05})),
+    (r"military|marching band|march", ("march", "long", None, None, "raw", {})),
+    (r"trailer|epic|cinematic|orchestral|battle music|boss (?:fight|battle)", ("ritual", "long", None, None, "clean", {"space": .7})),
+    (r"ritual|tribal|pagan|viking|witch\w*|dungeon ?synth", ("ritual", "long", None, None, "goth", {"dark": .8})),
+    (r"ballad|lullaby|bedroom pop", ("soft", "long", None, None, "clean", {"grit": 0})),
+    (r"classical|baroque|chamber|minimalis[mt]\w*|neo[ -]?classical|solo piano", ("none", "long", None, None, "clean", {"grit": 0, "space": .5})),
+    (r"rock", ("rock", "root_notes", None, "power_chords", "raw", {"grit": .5})),
+    (r"slow ?core|sad ?core", ("soft", "root_notes", "picking", "wall", "dreamy", {"dark": .5, "grit": .3, "space": .6}, {"bpm": (56, 84)})),
+    (r"anime(?: opening| op)?", ("rock", "root_notes", "picking", "power_chords", "glossy", {"dark": .1, "grit": .5}, {"bpm": (148, 184)})),
+    (r"carnival|circus|fairground", ("ska", "two_feel", None, None, "worn_tape", {"dark": .5}, {"bpm": (92, 150), "beat": {"snare": "..6...6...6...6.", "hat": ""}})),
     (r"horror|haunted|creepy|nightmare\w*", (None, None, None, None, "goth", {"dark": .95})),
 )
 ENERGY = (("intro", 3), ("pre", 6), ("verse", 5), ("chorus", 9), ("hook", 9), ("drop", 10), ("bridge", 5), ("break", 3), ("solo", 9), ("outro", 2), ("interlude", 3))
 
 
 # Everyday words that are also styles. Alone in a sentence, "the trap door of the old house" is not a request.
-EVERYDAY = r"house|trap|jungle|swing|roots|slam|drone|rave|doom|industrial|experimental|disco|hardcore|creepy|dub|drill|goth|ritual|vampir\w*|witch\w*"
+EVERYDAY = r"house|trap|jungle|swing|roots|slam|drone|rave|doom|industrial|experimental|disco|hardcore|creepy|dub|drill|goth|ritual|vampir\w*|witch\w*|" \
+           r"rock|punk|soul|lounge|snap|fusion|carnival|circus|pirate|jungle|desi|arabic|turkish|scottish|campfire|minimal|donk|neuro|grime|bassline|anime|norse|house|country|folk|blues|western|latin|surf|glitch|breaks|brutal|acoustic|march|military|trailer|epic|cinematic|orchestral|ballad|lullaby|classical|chamber|baroque|warehouse|boogie|glam|electro|noir|irish|celtic|rap|gospel|roots|salsa|tango|horror|haunted|nightmare\w*|minimalis[mt]\w*|meditat\w*|funk\w*|psychedeli\w*|cyber ?punk"
 MUSIC = r"music|song|track|beats?|tune|instrumental|style|vibes?|anthem|groove|riffs?|jam|banger|ballad|bpm"
+
+
+def has_guitars(style):
+    """Does this style have distorted guitars?"""
+    riffs = [r for slot in style[2:4] for r in ([slot] if isinstance(slot, str) else slot or ())]
+    return style[1] == "follow" or any(RIFFS[r][0] == HEAVY for r in riffs)
 
 
 def heard(text, genre=None):
@@ -139,13 +321,25 @@ def heard(text, genre=None):
     genre: what the model called the song. Given, an everyday word only counts if the model or the sentence agrees.
     """
     found, text = [], str(text or "").lower()
+
+    def tag(match):  # "sweaty funk, tight drums": a short item in a list of tags
+        item = re.split(r"[,;.\n]", text[:match.start()])[-1] + re.split(r"[,;.\n]", text[match.start():])[0]
+        return len(item.split()) <= 3 and not re.search(r"\b(?:the|an?|my|your|our|in|on|of|at|to|for|with)\b", item)
+
+    matches = []
     for words, style in GENRES:
-        for match in re.finditer(rf"\b(?:{words})\b", text):
-            if genre is not None and re.fullmatch(EVERYDAY, match.group()) and len(text.split()) > 3 and match.group() not in genre.lower() \
-                    and not re.match(rf"(?:[ -]+\w+)?[ -]+(?:{MUSIC})\b", text[match.end():]):
-                continue
-            found.append((match.start(), style))
-            text = text[:match.start()] + " " * len(match.group()) + text[match.end():]  # "death metal" is not also "metal"
+        heavy = has_guitars(style)
+        matches += [(m, style) for m in re.finditer(rf"\b(?:{words})\b" + (r"(?:[ -](?:metal|rock|punk)\b)?" if heavy else ""), text)]  # "doom metal" is one style
+    taken = set()
+    for match, style in sorted(matches, key=lambda m: -len(m[0].group())):  # the longest name wins: "death metal" is not also "metal"
+        if taken & set(range(*match.span())):
+            continue
+        if genre is not None and re.fullmatch(EVERYDAY, match.group()) and len(text.split()) > 3 and match.group() not in genre.lower() \
+                and not re.match(rf"(?:[ -]+\w+)?[ -]+(?:{MUSIC})\b", text[match.end():]) \
+                and not tag(match):
+            continue
+        found.append((match.start(), style))
+        taken |= set(range(*match.span()))
     return [style for _at, style in sorted(found, key=lambda f: f[0])]
 
 
@@ -175,10 +369,13 @@ SECTION_FIELDS = {k: v for k, v in SONG_FIELDS.items() if k != "color"}
 NOTE = re.compile(r"(R|N|A|-|c[1-4]|_?(?:b[25]|[2-8]))(:.*)$")
 
 
-def _write(patterns, floor, chords, beats, key, dark, rng):
+def _write(patterns, floor, chords, beats, key, dark, rng, together=0):
     """One line of riff text per bar. chords: [[(beat in the bar, Chord)]]."""
     order = rng.sample(range(len(patterns)), len(patterns))
     form = [order[i % len(order)] for i in (0, 1, 0, 2, 0, 1, 0, 3)]
+    if together:
+        first = rng.randrange(len(patterns) // together) * together
+        form = [first + i % together for i in range(8)]
     low = lambda chord: floor + (chord.root - floor) % 12
     lines = []
     for bar, inside in enumerate(chords):
@@ -259,7 +456,7 @@ def _tempo(bpm, low, high):
 
 def cook(song, style="", fixed_bpm=False, fixed_key=False):
     """Fill in what a song's choices stand for. `style`: the user's own words, which outrank the model."""
-    from .character import SYNTHS, TRAITS
+    from .character import SYNTHS, TRAITS, parse_riff
     from .instruments import OWN
     from .score import chord_segments
     from .theory import Key, parse_key
@@ -269,14 +466,17 @@ def cook(song, style="", fixed_bpm=False, fixed_key=False):
     said, also = heard(style, song["genre"]), heard(song["genre"])
     if not said and not set(choice) & {"groove", "color", "riff"} and not any({"groove", "riff"} & set(p) for p in sections.values()):
         return song  # a plan in the older style, and nothing here to add
-    head = next((s for s in reversed(said) if s[0]), None) or next((s for s in reversed(also) if s[0]), None)
-    asked = {s[0] for s in said if s[0]}
+    beaten = [s for s in said if s[0] not in (None, "none")]  # "djent with ambient breaks" still has drums
+    head = next((s for s in reversed(beaten or said) if s[0]), None) or next((s for s in reversed(also) if s[0]), None)
+    asked = {s[0] for s in beaten or said if s[0]}
     main = (choice.get("groove") or [None])[0]
     if main is None or (asked and main not in asked and not (len(said) == 1 and main in {s[0] for s in also})):
         main = head[0] if head else main
     if main is None:
         main = next((p["groove"][0] for p in sections.values() if "groove" in p), "rock")
-    groove, helper = GROOVES[main], head or (None, None, None, None, None, {})
+    helper = head or (None, None, None, None, None, {})
+    twist = helper[6] if len(helper) > 6 and helper[0] == main else {}
+    groove = {**GROOVES[main], **twist, "beat": {d: line for d, line in {**GROOVES[main]["beat"], **twist.get("beat", {})}.items() if line}}
 
     # sound: the model's colors, plus those of every style the user named
     colors = list(dict.fromkeys([*(s[4] for s in said if s[4]), *choice.get("color", [])]))[:3] or [helper[4] or "clean"]
@@ -327,6 +527,8 @@ def cook(song, style="", fixed_bpm=False, fixed_key=False):
         key = parse_key(song["key"])
 
     heavy = "chainsaw" if grit >= .8 else "crunch"
+    # the model likes metal riffs: in trap or house, only if the user asked for guitars
+    polite = beaten and not any(map(has_guitars, beaten)) and not re.search(r"guitar|riff|metal|rock|punk", style, re.I)
     for name, section in song["sections"].items():
         picked, rng = sections[name], random.Random(f"menu:{song['seed']}:{re.sub(r'_?[0-9]+$', '', name)}")
         energy = section.pop("energy", None)
@@ -344,7 +546,7 @@ def cook(song, style="", fixed_bpm=False, fixed_key=False):
                 here = "double_kick"
         if main == "blast" and section["lead_role"] == "sing" and not section["lead"]:
             section["lead_role"] = "none"  # nobody sings a tune over this
-        here = GROOVES[here]
+        here = groove if here == main else GROOVES[here]
         section["drums"] = [d if d == "build" else "none" for d in section["drums"]]
         section["beat"] = _beats(here, energy, bars, song["beats"], rng)
         if here["comp"] and energy >= 3.5:
@@ -357,13 +559,23 @@ def cook(song, style="", fixed_bpm=False, fixed_key=False):
         parts = [[] for _ in range(bars)]
         for start, _length, chord in chord_segments(section, song["beats"]):
             parts[int(start // song["beats"])].append((float(start % song["beats"]), chord))
-        write = lambda patterns, low: _write(patterns, low, parts, song["beats"], key, dark, rng)
-        riffs = picked.get("riff") or ([r] if (r := helper[3] if energy >= 7 else helper[2]) and energy >= 2.5 and not choice.get("riff") else choice.get("riff", []))
+        write = lambda patterns, low, together=0: _write(patterns, low, parts, song["beats"], key, dark, rng, together)
+        usual = helper[3] if energy >= 7 else helper[2]
+        usual = [usual] if isinstance(usual, str) else list(usual or ())
+        riffs = picked.get("riff") or (usual if usual and energy >= 2.5 and not choice.get("riff") else choice.get("riff", []))
+        if polite and any(RIFFS[r][0] == HEAVY for r in riffs if r != "none"):
+            riffs = [r for r in riffs if r == "none" or RIFFS[r][0] != HEAVY] or [r for r in usual if RIFFS[r][0] != HEAVY]
+            if section["lead_role"] == "none" and energy >= 4.5 and not riffs:
+                section["lead_role"] = "sing"  # the riff was the tune, so the lead gets one
         layers = dict(section.get("riff", {}))
         for riff in riffs:
             if riff != "none":
                 tone, low, patterns = RIFFS[riff]
-                layers.setdefault(heavy if tone == HEAVY else tone, write(patterns, low + (2 if tone == HEAVY and grit < .8 else 0)))
+                layers.setdefault(heavy if tone == HEAVY else tone, write(patterns, low + (2 if tone == HEAVY and grit < .8 else 0), IN_ORDER.get(riff, 0)))
+        if here.get("lock") and energy >= 4.5 and heavy in layers:  # the kick is the riff
+            hits = {int(at * 4) for at, *_ in parse_riff(layers[heavy], song["beats"])}
+            size, grids = song["beats"] * 4, section["beat"]
+            section["beat"] = [{**grids[bar % len(grids)], "kick": "".join("9" if bar * size + i in hits else "." for i in range(size))} for bar in range(bars)]
         line = (picked.get("bass") or choice.get("bass") or [helper[1] or here["bass"]])[0]
         if energy < 2.5:
             line = "none"

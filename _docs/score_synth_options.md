@@ -13,12 +13,12 @@ Score Synth turns an LLM-written score, or a user's ABC, into an MP3. This page 
 | Choosing a SoundFont | **GeneralUser GS**, bundled in `custom_nodes/score_synth/soundfonts` |
 | Humanized timing, loudness and phrasing; real envelopes | **Built.** See `feel.py` |
 | Amps, pedals, gestures, written riffs, beats and basslines | **Built.** See `character.py` |
-| The menu the LLM picks from | **Built.** See `menu.py`. Not yet tried with the real LLM |
+| The menu the LLM picks from | **Built.** See `menu.py`. About 150 named styles, tried with the real LLM on Blue |
 | Everything else on this page | Not tried, unless marked |
 
 **Why GeneralUser GS:** it is small, allows commercial music, covers every General MIDI instrument, and is the only bank we have tested. Songs store instrument names, not preset numbers, so another bank can replace it later.
 
-**Samples** are in the `parascene` repo's git-ignored `.output/score_synth_samples/`. `horizon` and `lofi` use our synth only. `horizon_hybrid`, `horizon_jrpg` and `lofi_hybrid` add GeneralUser GS. `old_mix/` has the same five before levelling, compression and widening.
+**Samples** are in the `parascene` repo's git-ignored `.output/score_synth_samples/`. `hand_written/` has the songs from `songs/*.json`. `blue_menu/` has songs made on Blue, where the LLM picks from the menu. `new_styles/` has menu demos with fixed plans and placeholder melodies, made without the LLM.
 
 **ABC is the only score format that leaves Score Synth.** Its song JSON stays inside the workflow. The MIDI writer is kept but not connected.
 
@@ -31,7 +31,9 @@ There are no genre templates. A song is a mix of independent choices, so "goth r
 3. **The user's words outrank the LLM.** Named styles are recognised in the request. The last one named leads the groove; the others add their color. Everyday words such as "house" and "trap" only count when the sentence or the LLM agrees.
 4. **The user's tempo, key and ABC always win.**
 
-To add a style: add what is missing to `GROOVES`, `BASSLINES`, `RIFFS` or `COLORS`, name it in `GENRES`, and list it in the instructions (node 2 of `score_synth.json`). A test checks that the instructions and the menu match.
+**Styles** are lines in `GENRES`, matched against the user's own words; the longest name wins. A subgenre can change its groove's tempo, swing, kit and drum patterns without a new menu entry, so it costs nothing in the prompt. Deep house and hard techno are both `four_floor`.
+
+To add a style: add a line to `GENRES`. If it needs a new groove, bass, riff or color, add that to its table and list it in the instructions (node 2 of `score_synth.json`). A test checks that the instructions and the menu match.
 
 `custom_nodes/score_synth/songs/` has hand-written scores for 13 styles. They set the standard for each sound and are not shown to the LLM, because small models copy examples.
 
