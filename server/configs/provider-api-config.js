@@ -2,6 +2,7 @@
 
 const { aspectRatioFieldDef } = require("../lib/aspect-ratio.js");
 const { listPublicLoras } = require("./lora-catalog.js");
+const { SCORE_SYNTH_FIELDS } = require("./score-synth.js");
 
 const BASE_PROVIDER_CAPABILITIES = {
   status: "operational",
@@ -872,6 +873,12 @@ const BASE_PROVIDER_CAPABILITIES = {
               hint: "MiniMax Music 3 caption + optional lyrics. Length is model-capped (300s).",
             },
             {
+              label: "Score Synth — instrumental",
+              value: "score_synth",
+              hint: "An LLM writes the score and a synthesizer plays it. Optional length, tempo, key, lead sound and ABC. No vocals.",
+              fields: SCORE_SYNTH_FIELDS,
+            },
+            {
               label: "LTX 2.5 — text-to-audio",
               value: "ltx25_t2a",
               hint: "LTX 2.5 soundscape / SFX (no lyrics). Optional duration and prompt magic.",
@@ -888,14 +895,14 @@ const BASE_PROVIDER_CAPABILITIES = {
           type: "text",
           required: false,
           description:
-            "Optional lyrics for YuE2 / MiniMax Music 3. Ignored by LTX T2A.",
+            "Optional lyrics for YuE2 / MiniMax Music 3. Ignored by Score Synth and LTX T2A.",
         },
         abc: {
           label: "ABC",
           type: "text",
           required: false,
           description:
-            "Optional ABC notation for YuE2. When set, skips ABC planning and uses this score. Ignored by MiniMax Music 3 and LTX T2A.",
+            "Optional ABC notation for YuE2 and Score Synth. When set, that melody and those chords are used. Ignored by MiniMax Music 3 and LTX T2A.",
         },
         prompt_magic: {
           label: "Prompt Magic",

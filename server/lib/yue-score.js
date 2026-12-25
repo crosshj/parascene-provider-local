@@ -7,6 +7,8 @@
 const SCORE_NODES = {
   "text2audio-yue2": { preview: "33:14", music: "33:25" },
   "audio2audio-yue2_cover": { preview: "33:44", music: "33:25" },
+  // Our render node shows its ABC itself: melody and chords only.
+  "text2audio-score_synth": { preview: "8", mode: "melody" },
 };
 
 function scoreText(slot) {
@@ -40,7 +42,7 @@ function extractYueScore(outputs, input, workflow) {
         : "planned";
   return {
     abc,
-    mode: String(workflow?.[nodes.music]?.inputs?.mode || "full"),
+    mode: String(nodes.mode || workflow?.[nodes.music]?.inputs?.mode || "full"),
     source,
   };
 }

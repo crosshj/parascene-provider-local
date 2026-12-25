@@ -20,6 +20,7 @@ API field is `duration_seconds` (aliases `durationSeconds`, `duration`). `buildC
   - Wan VACE / Animate / i2v / t2v: `durationSecondsToWanFrames` (4n+1) or Animate staging
   - MiniMax / FastH3: duration primitive in seconds (graph owns frames); clamp 4–15
 - Music audio (YuE2 / MiniMax Music / YuE2 cover) does **not** expose `duration_seconds`. Pin `max_duration` to `DEFAULT_MUSIC_MAX_DURATION_SECONDS` (300). Do not add an API field for it.
+- Score Synth plays a written score, so its length is real: `duration_seconds` (15–300) is a field on that model option only. The builder writes it to the `ScoreSynthPlan` node, which fits whole sections to it.
 - LTX T2A (when enabled) is exact length like video — use `applyLtxDuration`
 - `video2video` windows the source in `prepareControlVideo` first; still patch slice/length from `effectiveDurationSeconds`
 - Template Duration primitives should also be **5** so a raw graph run matches the API default

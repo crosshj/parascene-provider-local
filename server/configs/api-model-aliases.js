@@ -639,6 +639,18 @@ const TEXT2AUDIO_MODEL_PRESETS = {
     capabilities: caps(["t2a"]),
     nativeAudio: true,
   },
+  // An LLM writes the score; custom_nodes/score_synth plays it on the CPU.
+  score_synth: {
+    managedWorkflowId: "text2audio-score_synth",
+    family: "score-synth",
+    loadKind: "diffusion_model",
+    modelFile: "qwen3.5_9b_w4a8_gptq.safetensors",
+    modelPath: "",
+    comfyCheckpointGroup: null,
+    diffusionModelComfyName: null,
+    capabilities: caps(["t2a"]),
+    nativeAudio: true,
+  },
   // Parked — LTX 2.5 T2A needs ComfyUI-LTXVideo audio-only nodes with no
   // Comfy-core stand-in. Graph + builder stay under text2audio/; not in
   // _index.js and not API-exposed.

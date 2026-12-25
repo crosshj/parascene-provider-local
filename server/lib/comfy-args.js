@@ -3,6 +3,7 @@
 
 const { sanitizePromptText } = require("../handlers/generate.js");
 const { resolveLoraStack } = require("../configs/lora-catalog.js");
+const { resolveScoreSynthArgs } = require("../configs/score-synth.js");
 const { resolveModel } = require("../lib/model-registry.js");
 const {
   downloadImagesToComfyInput,
@@ -221,6 +222,9 @@ async function buildComfyArgs(body, outputDir) {
     if (presetKey === "yue2" && body.abc != null) {
       const abc = String(body.abc).trim();
       if (abc) payload.abc = abc;
+    }
+    if (presetKey === "score_synth") {
+      Object.assign(payload, resolveScoreSynthArgs(body));
     }
     return { payload, entry, method };
   }

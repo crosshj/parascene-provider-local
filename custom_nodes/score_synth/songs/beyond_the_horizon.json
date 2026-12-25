@@ -1,0 +1,101 @@
+{
+  "title": "Beyond the Horizon",
+  "genre": "Anime metal",
+  "bpm": 176,
+  "key": "Em",
+  "beats": 4,
+  "ending": "ring",
+  "sounds": { "lead": "saw", "arp": "bell", "bass": "synth", "kit": "acoustic" },
+  "sections": {
+    "intro": {
+      "chords": ["Em", "C", "G", "D", "Em", "C", "G", "D"],
+      "drums": ["none", "none", "none", "none", "half", "half", "half", "half"],
+      "guitar": ["none", "none", "none", "none", "sustain", "sustain", "sustain", "sustain"],
+      "bass": ["none", "none", "long", "long", "long", "long", "long", "long"],
+      "pad": 0.22, "arp": 0.28, "fills": [7],
+      "lead": "- | - | - | - | B4:1.5 E5:.5 F#5:2 | G5:1.5 F#5:.5 E5:2 | D5:1 G5:1 B5:2 | A5:4"
+    },
+    "riff": {
+      "chords": ["Em", "C", "D", "Bm", "Em", "C", "D", "Bm"],
+      "drums": "drive", "guitar": "gallop", "bass": "8", "fills": [7], "crashes": [0],
+      "lead_role": "riff", "harmony": 0.4,
+      "lead": [
+        "E5:.5 B4:.5 E5:.5 G5:.5 F#5:.75 E5:.75 B4:.5", "C5:.5 E5:.5 G5:.5 C6:.5 B5:1 G5:1",
+        "D5:.5 F#5:.5 A5:.5 D6:.5 C#6:.75 A5:.75 F#5:.5", "B5:1.5 A5:.5 F#5:1 D5:1",
+        "E5:.5 B4:.5 E5:.5 G5:.5 F#5:.75 E5:.75 B4:.5", "C5:.5 E5:.5 G5:.5 C6:.5 B5:1 G5:1",
+        "D5:.5 F#5:.5 A5:.5 D6:.5 C#6:.75 A5:.75 F#5:.5", "B5:1.5 A5:.5 F#5:1 D5:1"
+      ]
+    },
+    "verse": {
+      "chords": ["Em", "C", "G", "D", "Em", "C", "Am", "B"],
+      "drums": "rock", "guitar": "chug", "bass": "8", "pad": 0.07, "arp": 0.09, "fills": [7],
+      "lead_level": 0.85,
+      "lead": [
+        "-:.5 B4:.5 E5:.5 F#5:.5 G5:1.5 F#5:.5", "E5:1 G5:.5 E5:.5 C5:2",
+        "-:.5 D5:.5 G5:.5 A5:.5 B5:1.5 A5:.5", "F#5:3 -:1",
+        "-:.5 B4:.5 E5:.5 F#5:.5 G5:1 B5:1", "C6:1.5 B5:.5 G5:2",
+        "A5:1 G5:.5 E5:.5 C5:1 E5:1", "F#5:2 D#5:1 B4:1"
+      ]
+    },
+    "pre_chorus": {
+      "chords": ["C", "D", "Bm", "Em", "C", "D", "B", "B"],
+      "drums": ["half", "half", "half", "half", "build", "build", "build", "none"],
+      "guitar": "sustain", "bass": "8",
+      "pad": [0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28],
+      "riser": 2, "lead_level": 0.9,
+      "lead": [
+        "E5:1 G5:1 C6:1.5 B5:.5", "A5:2 F#5:2", "D5:1 F#5:1 B5:1.5 A5:.5", "G5:3 -:1",
+        "E5:.5 G5:.5 C6:1 E5:.5 G5:.5 C6:1", "F#5:.5 A5:.5 D6:1 F#5:.5 A5:.5 D6:1", "B5:4", "D#6:2 -:2"
+      ]
+    },
+    "chorus": {
+      "chords": ["C", "D", "Bm", "Em", "C", "D", "G", "G", "C", "D", "B", "Em", "Am", "D", "Em", "Em"],
+      "drums": "drive", "guitar": ["sustain", "chug"], "bass": "8",
+      "pad": 0.2, "arp": 0.13, "fills": [7, 15], "crashes": [0, 8], "harmony": 0.25,
+      "lead": [
+        "G5:.75 A5:.75 B5:.5 E6:1.5 D6:.5", "D6:.75 C#6:.25 D6:1 A5:2",
+        "F#5:.75 A5:.75 B5:.5 D6:1.5 B5:.5", "B5:3 -:.5 G5:.5",
+        "G5:.75 A5:.75 B5:.5 E6:1.5 F#6:.5", "F#6:1 E6:.5 D6:.5 A5:1 D6:1",
+        "G6:2.5 F#6:.5 D6:1", "B5:3 -:1",
+        "C6:.75 B5:.75 C6:.5 E6:1 G6:1", "F#6:1.5 E6:.5 D6:2",
+        "D#6:.75 C#6:.75 D#6:.5 F#6:1 B5:1", "G6:1.5 F#6:.5 E6:1 B5:1",
+        "C6:1 E6:1 A6:1.5 G6:.5", "F#6:1 D6:1 F#6:1 A6:1", "E6:4", "-:4"
+      ]
+    },
+    "solo": {
+      "chords": ["Em", "C", "Am", "B"],
+      "drums": "blast", "guitar": "gallop", "bass": "8", "pad": 0.08, "fills": [3], "crashes": [0],
+      "lead_role": "solo", "lead_level": 0.9,
+      "lead": [
+        "E5:.25 G5:.25 B5:.25 E6:.25 B5:.25 G5:.25 E5:.25 G5:.25 F#5:.25 A5:.25 B5:.25 F#6:.25 E6:.25 B5:.25 G5:.25 F#5:.25",
+        "C5:.25 E5:.25 G5:.25 C6:.25 E6:.25 C6:.25 G5:.25 E5:.25 D5:.25 E5:.25 G5:.25 C6:.25 D6:.25 E6:.25 F#6:.25 G6:.25",
+        "A6:.25 E6:.25 C6:.25 A5:.25 G6:.25 E6:.25 C6:.25 A5:.25 F#6:.25 C6:.25 A5:.25 F#5:.25 E6:.25 C6:.25 A5:.25 E5:.25",
+        "D#6:1 F#6:1 B6:2"
+      ]
+    },
+    "lookout": {
+      "chords": ["C", "D", "Em", "D"],
+      "drums": ["none", "none", "none", "half"], "guitar": "none", "bass": "long",
+      "pad": 0.2, "arp": 0.25, "fills": [3],
+      "lead": ["E5:2 G5:2", "F#5:2 A5:2", "G5:2 B5:2", "A5:1 B5:1 C#6:2"]
+    },
+    "outro": {
+      "chords": ["C", "D"],
+      "drums": "drive", "guitar": "gallop", "bass": "8", "pad": 0.2, "arp": 0.3,
+      "fills": [1], "crashes": [0], "harmony": 0.6,
+      "lead": ["E5:.5 G5:.5 C6:1 E6:2", "F#6:1 E6:1 D6:1 G6:1"]
+    },
+    "last_chord": {
+      "chords": ["Cadd9"],
+      "drums": "none", "guitar": "sustain", "bass": "long", "pad": 0.25, "fills": [], "crashes": [0],
+      "lead": ["D6:4"]
+    }
+  },
+  "order": [
+    "intro", "riff", "verse", "pre_chorus", "chorus", "solo", "lookout",
+    { "section": "chorus", "shift": 2, "harmony": 0.55,
+      "drums": ["drive", "drive", "drive", "drive", "drive", "drive", "drive", "drive", "blast", "blast", "blast", "blast", "blast", "blast", "blast", "blast"] },
+    { "section": "outro", "shift": 2 },
+    { "section": "last_chord", "shift": 2 }
+  ]
+}

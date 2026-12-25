@@ -111,6 +111,12 @@ function composeRunConsoleLog(input = {}) {
   if (prompt) lines.push(`prompt: ${prompt}`);
   if (lyrics) lines.push(`lyrics: ${lyrics}`);
   if (abc) lines.push(`abc: ${abc}`);
+  const music = [
+    input.bpm && `${input.bpm} BPM`,
+    input.musicKey,
+    input.leadSound && `${input.leadSound} lead`,
+  ].filter(Boolean);
+  if (music.length) lines.push(`music: ${music.join(", ")}`);
   if (
     input.managedWorkflowId === "text2audio-yue2" &&
     useInstrumentalLora(input.lyrics)
