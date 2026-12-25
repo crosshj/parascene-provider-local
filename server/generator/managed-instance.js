@@ -286,6 +286,33 @@ async function _waitForHealthy(timeoutMs = 90_000) {
   );
 }
 
+/**
+ * Load custom nodes from the release this server runs from, so a deploy updates them too.
+ * Comfy reads this config after its own extra_model_paths.yaml, and when two folders hold
+ * the same node the last one wins: this release beats any older checkout Comfy also knows.
+ */
+function releaseNodesArgs(
+  releaseRoot = path.join(__dirname, "..", ".."),
+  configDir = path.dirname(getEnginePidFilePath()),
+) {
+  const nodesDir = path.join(path.resolve(releaseRoot), "custom_nodes");
+  if (!fs.existsSync(nodesDir)) return [];
+  const configPath = path.join(configDir, "comfy-release-nodes.yaml");
+  try {
+    fs.mkdirSync(configDir, { recursive: true });
+    // JSON is valid YAML, and it escapes Windows paths correctly.
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({ parascene_release: { custom_nodes: nodesDir } }),
+    );
+  } catch (err) {
+    console.warn(`[comfy] could not write ${configPath}: ${err.message}`);
+    return [];
+  }
+  console.log(`[comfy] custom nodes from ${nodesDir}`);
+  return ["--extra-model-paths-config", configPath];
+}
+
 function _spawnComfy() {
   // Kill any process listening on COMFY_PORT before starting our managed instance.
   _killListenersOnComfyPort();
@@ -311,6 +338,7 @@ function _spawnComfy() {
       "--disable-auto-launch",
       "--disable-pinned-memory",
       "--fast-disk",
+      ...releaseNodesArgs(),
     ],
     {
       cwd: COMFY_ROOT,
@@ -472,6 +500,7 @@ module.exports = {
   recycleManagedComfy,
   getManagedComfyStatus,
   getEnginePidFilePath,
+  releaseNodesArgs,
   captureComfyLogCheckpoint,
   comfyLogTextSince,
 };

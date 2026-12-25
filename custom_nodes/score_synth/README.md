@@ -4,7 +4,7 @@ A language model writes a song as data. This node pack checks it and plays it wi
 
 ## Install
 
-Copy or link this folder into ComfyUI's `custom_nodes`, then restart ComfyUI. The managed workflow also needs `qwen3.5_9b_w4a8_gptq.safetensors` in `text_encoders` (the MOSS image workflow uses the same file).
+On Blue, a push is enough: the deploy restarts the managed ComfyUI, which loads `custom_nodes` from the new release. Elsewhere, copy or link this folder into ComfyUI's `custom_nodes`, then restart ComfyUI. The managed workflow also needs `qwen3.5_9b_w4a8_gptq.safetensors` in `text_encoders` (the MOSS image workflow uses the same file).
 
 ### Sampled instruments
 
