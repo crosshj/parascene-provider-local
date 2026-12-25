@@ -1689,7 +1689,7 @@ function initApp() {
         if (!abcInput || !abcField) return;
         const field = methods[methodId]?.fields?.abc;
         const modelId = modelSel ? modelSel.value : "";
-        if (!isApiFieldShown(field) || !["yue2", "score_synth"].includes(modelId)) {
+        if (!isApiFieldShown(field) || !["yue2", "ace_music_flash", "ace_music_flash_yue2", "score_synth"].includes(modelId)) {
           abcField.style.display = "none";
           if (!field) abcInput.value = "";
           return;

@@ -2,6 +2,7 @@
 
 const { aspectRatioFieldDef } = require("../lib/aspect-ratio.js");
 const { listPublicLoras } = require("./lora-catalog.js");
+const { ACE_MUSIC_CREDIT, ACE_MUSIC_FIELDS } = require("./ace-music.js");
 const { SCORE_SYNTH_FIELDS } = require("./score-synth.js");
 
 const BASE_PROVIDER_CAPABILITIES = {
@@ -873,6 +874,18 @@ const BASE_PROVIDER_CAPABILITIES = {
               hint: "MiniMax Music 3 caption + optional lyrics. Length is model-capped (300s).",
             },
             {
+              label: "ACE Music V1 Flash — text-to-music",
+              value: "ace_music_flash",
+              hint: `${ACE_MUSIC_CREDIT}. Style prompt; optional lyrics, ABC and length. Blank lyrics make an instrumental.`,
+              fields: ACE_MUSIC_FIELDS,
+            },
+            {
+              label: "ACE Music V1 Flash + YuE2 — text-to-music",
+              value: "ace_music_flash_yue2",
+              hint: `${ACE_MUSIC_CREDIT} writes the song and YuE2 performs it. Same options as ACE Music V1 Flash.`,
+              fields: ACE_MUSIC_FIELDS,
+            },
+            {
               label: "Score Synth — instrumental",
               value: "score_synth",
               hint: "An LLM writes the score and a synthesizer plays it. Optional length, tempo, key, lead sound and ABC. No vocals.",
@@ -895,14 +908,14 @@ const BASE_PROVIDER_CAPABILITIES = {
           type: "text",
           required: false,
           description:
-            "Optional lyrics for YuE2 / MiniMax Music 3. Ignored by Score Synth and LTX T2A.",
+            "Optional lyrics for YuE2 / MiniMax Music 3 / ACE Music. Ignored by Score Synth and LTX T2A.",
         },
         abc: {
           label: "ABC",
           type: "text",
           required: false,
           description:
-            "Optional ABC notation for YuE2 and Score Synth. When set, that melody and those chords are used. Ignored by MiniMax Music 3 and LTX T2A.",
+            "Optional ABC notation for YuE2, ACE Music and Score Synth. When set, that melody and those chords are used. Ignored by MiniMax Music 3 and LTX T2A.",
         },
         prompt_magic: {
           label: "Prompt Magic",
@@ -943,6 +956,18 @@ const BASE_PROVIDER_CAPABILITIES = {
               label: "YuE2 — music cover",
               value: "yue2_cover",
               hint: "YuE2 cover from input audio + style prompt; optional lyrics. Length is model-capped (300s).",
+            },
+            {
+              label: "ACE Music V1 Flash — music cover",
+              value: "ace_music_flash_cover",
+              hint: `${ACE_MUSIC_CREDIT} writes and performs a new song on the input's melody. Optional lyrics and length.`,
+              fields: ACE_MUSIC_FIELDS,
+            },
+            {
+              label: "ACE Music V1 Flash + YuE2 — music cover",
+              value: "ace_music_flash_yue2_cover",
+              hint: `${ACE_MUSIC_CREDIT} writes a new song on the input's melody and YuE2 performs it. Optional lyrics and length.`,
+              fields: ACE_MUSIC_FIELDS,
             },
           ],
         },

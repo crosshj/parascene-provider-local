@@ -1,8 +1,10 @@
 // comfy-args.js
 // Centralized argument builder for Comfy jobs (text2image, image2image, etc.)
 
+const path = require("path");
 const { sanitizePromptText } = require("../handlers/generate.js");
 const { resolveLoraStack } = require("../configs/lora-catalog.js");
+const { isAceMusic, resolveAceMusicArgs } = require("../configs/ace-music.js");
 const { resolveScoreSynthArgs } = require("../configs/score-synth.js");
 const { resolveModel } = require("../lib/model-registry.js");
 const {
@@ -14,6 +16,7 @@ const { downloadAudioToComfyInput } = require("../generator/audio-input.js");
 const { downloadVideoToComfyInput } = require("../generator/video-input.js");
 const {
   prepareControlVideo,
+  probeVideo,
   resolveStartOffsetSeconds,
 } = require("./video-prepare.js");
 const {
@@ -219,9 +222,12 @@ async function buildComfyArgs(body, outputDir) {
       promptMagic: body.prompt_magic ?? body.promptMagic,
       expectAudio: true,
     };
-    if (presetKey === "yue2" && body.abc != null) {
+    if ((presetKey === "yue2" || isAceMusic(presetKey)) && body.abc != null) {
       const abc = String(body.abc).trim();
       if (abc) payload.abc = abc;
+    }
+    if (isAceMusic(presetKey)) {
+      Object.assign(payload, resolveAceMusicArgs(body));
     }
     if (presetKey === "score_synth") {
       Object.assign(payload, resolveScoreSynthArgs(body));
@@ -244,6 +250,7 @@ async function buildComfyArgs(body, outputDir) {
     if (!inputAudioUrls.length) {
       throw new Error("audio2audio requires input_audio_urls to be provided.");
     }
+    const aceArgs = isAceMusic(presetKey) ? resolveAceMusicArgs(body) : null;
     const audioFiles = await downloadAudioToComfyInput(inputAudioUrls);
     const [audioFilename] = audioFiles;
     if (!audioFilename) {
@@ -265,6 +272,14 @@ async function buildComfyArgs(body, outputDir) {
       inputAudioFilename: audioFilename,
       expectAudio: true,
     };
+    if (aceArgs) {
+      Object.assign(payload, aceArgs);
+      if (!payload.durationSeconds) {
+        // A cover is as long as its source. Without a reading, the lyrics decide.
+        const probe = await probeVideo(path.join(getComfyInputDir(), audioFilename)).catch(() => null);
+        if (probe?.durationSeconds > 0) payload.sourceSeconds = probe.durationSeconds;
+      }
+    }
     return { payload, entry, method };
   }
 
