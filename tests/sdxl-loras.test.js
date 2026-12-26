@@ -44,6 +44,8 @@ describe("SDXL LoRA catalog", () => {
       "ultrareal_krea2",
       "realistic_snapshot_zit",
       "film_texture_qwen21",
+      "phoebe_gwg_krea2",
+      "phoebe_gwg_zit",
     ]);
     for (const lora of loras.slice(0, 5)) {
       expect(lora.supports).toEqual([

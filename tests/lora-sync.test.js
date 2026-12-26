@@ -105,7 +105,9 @@ it("retries a bad file, then reports it failed and keeps nothing", async () => {
   sync.startLoraSync(TOKEN, { retryDelayMs: 0 });
   await sync.waitForLoraSync();
   expect(global.fetch).toHaveBeenCalledTimes(6);
-  expect(fs.readdirSync(path.dirname(files.loraFilePath(entry)))).toEqual([]);
+  const dest = files.loraFilePath(entry);
+  const leftovers = fs.readdirSync(path.dirname(dest)).filter((name) => name.startsWith(path.basename(dest)));
+  expect(leftovers).toEqual([]);
   const row = call(handleLorasGet, auth).body.loras.find((l) => l.id === entry.id);
   expect(row.state).toBe("failed");
   expect(row.error).toMatch(/Checksum/);

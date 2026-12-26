@@ -139,6 +139,33 @@ const LORA_CATALOG = [
     triggerWords: [],
     supports: QWEN_IMAGE_SUPPORTS,
   },
+  // Characters. Ids and files are name_creator, matching the @tag, then the model family.
+  {
+    id: "phoebe_gwg_krea2",
+    label: "Phoebe by GWGeek (Krea 2)",
+    file: "_community\\krea2\\phoebe_gwg_v1.safetensors",
+    source: {
+      civitaiVersionId: 3532058,
+      sha256:
+        "a2b4c2ef287f63dbac6e4359d2a58137abea02297812f6a4a208e1ef2c5dc7c9",
+    },
+    defaultStrength: 1,
+    triggerWords: [],
+    supports: KREA2_SUPPORTS,
+  },
+  {
+    id: "phoebe_gwg_zit",
+    label: "Phoebe by GWGeek (Z-Image)",
+    file: "_community\\z-image\\phoebe_gwg_v1.safetensors",
+    source: {
+      civitaiVersionId: 3531926,
+      sha256:
+        "ce061201aeae734e8c243ecff7bd37c102203590886c4d7ece5588ad4586335a",
+    },
+    defaultStrength: 1,
+    triggerWords: [],
+    supports: Z_IMAGE_SUPPORTS,
+  },
 ];
 
 const MAX_LORA_STACK = 20;
