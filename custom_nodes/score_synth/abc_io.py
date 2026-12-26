@@ -178,10 +178,10 @@ def read_abc(text):
                     bpm = float(found[3]) * (4 * int(found[1]) / int(found[2]) if found[1] and int(found[2]) else 1)
             elif field == "K":
                 new = parse_key(value)
-                if new and not body:
-                    key, body = new, True
-                elif new:
-                    for v in voices.values():
+                if new:
+                    if not body:
+                        key, body = new, True
+                    for v in voices.values():  # V: lines may come before K:, as in YuE2 and ACE scores
                         v.key = new
             elif field == "V":
                 voice = select(value)

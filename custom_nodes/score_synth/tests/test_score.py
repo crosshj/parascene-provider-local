@@ -165,6 +165,11 @@ class Abc(unittest.TestCase):
         self.assertEqual([n[1:] for n in abc_io.read_abc(abc_io.write_abc(song))["notes"]],
                          [n[1:] for n in abc_io.read_abc(ABC)["notes"]])
 
+    def test_the_key_applies_to_voices_named_before_it(self):
+        # YuE2 and ACE Music scores list their voices first. In G, a plain f is F sharp.
+        text = "X:1\nM:4/4\nL:1/4\nV: Vocal\nV: Ins\nK:G\nV: Vocal\nf=f^cg|\nV: Ins\nZ|"
+        self.assertEqual([n[2] for n in abc_io.read_abc(text)["notes"]], [78, 77, 73, 79])
+
     def test_user_abc_survives_a_bad_llm_reply(self):
         for reply in ("Sorry!", '{"sections":[{"name":"verse","drums":"rock"}]}'):
             song = nodes.plan_song(reply, abc=ABC)
