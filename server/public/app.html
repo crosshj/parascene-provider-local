@@ -98,27 +98,14 @@
                 </select>
               </div>
 
-              <div class="field c2">
-                <label for="width">Width</label>
-                <input
-                  id="width"
-                  name="width"
-                  type="number"
-                  value="1024"
-                  min="256"
-                  max="2048"
-                />
-              </div>
-              <div class="field c2">
-                <label for="height">Height</label>
-                <input
-                  id="height"
-                  name="height"
-                  type="number"
-                  value="1024"
-                  min="256"
-                  max="2048"
-                />
+              <div class="field c4">
+                <label for="aspect_ratio">Aspect ratio</label>
+                <select id="aspect_ratio" name="aspect_ratio">
+                  <option value="1:1">1:1</option>
+                  <option value="4:5">4:5</option>
+                  <option value="9:16">9:16</option>
+                  <option value="16:9">16:9</option>
+                </select>
               </div>
               <div class="field c2">
                 <label for="steps">Steps</label>

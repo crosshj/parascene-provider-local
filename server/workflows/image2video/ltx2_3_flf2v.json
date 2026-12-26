@@ -43,7 +43,7 @@
   },
   "98": {
     "inputs": {
-      "value": 10124
+      "value": 1024
     },
     "class_type": "PrimitiveInt",
     "_meta": {

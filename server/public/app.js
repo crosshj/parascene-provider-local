@@ -134,8 +134,7 @@ function collectFormValues() {
     prompt: form.prompt.value,
     negative_prompt: form.negative_prompt.value,
     model: modelSel.value,
-    width: form.width.value,
-    height: form.height.value,
+    aspect_ratio: form.aspect_ratio.value,
     steps: form.steps.value,
     cfg: form.cfg.value,
     seed: form.seed.value,
@@ -460,14 +459,6 @@ async function loadModels() {
       const entry = modelRegistry[initialModel];
       if (entry?.defaults) {
         let changed = false;
-        if (entry.defaults.width != null) {
-          form.width.value = entry.defaults.width;
-          changed = true;
-        }
-        if (entry.defaults.height != null) {
-          form.height.value = entry.defaults.height;
-          changed = true;
-        }
         if (entry.defaults.steps != null) {
           form.steps.value = entry.defaults.steps;
           changed = true;
@@ -478,8 +469,6 @@ async function loadModels() {
         }
         if (changed) {
           console.log("Applied model defaults (initial):", {
-            width: entry.defaults.width,
-            height: entry.defaults.height,
             steps: entry.defaults.steps,
             cfg: entry.defaults.cfg,
             model: entry.modelId,
@@ -507,8 +496,7 @@ async function loadModels() {
       if (f.prompt != null) form.prompt.value = f.prompt;
       if (f.negative_prompt != null)
         form.negative_prompt.value = f.negative_prompt;
-      if (f.width != null) form.width.value = f.width;
-      if (f.height != null) form.height.value = f.height;
+      if (f.aspect_ratio) form.aspect_ratio.value = f.aspect_ratio;
       if (f.steps != null) form.steps.value = f.steps;
       if (f.cfg != null) form.cfg.value = f.cfg;
       if (f.seed != null) form.seed.value = f.seed;
@@ -534,14 +522,6 @@ async function loadModels() {
             const entry = modelRegistry[pick];
             if (entry?.defaults) {
               let changed = false;
-              if (entry.defaults.width != null) {
-                form.width.value = entry.defaults.width;
-                changed = true;
-              }
-              if (entry.defaults.height != null) {
-                form.height.value = entry.defaults.height;
-                changed = true;
-              }
               if (entry.defaults.steps != null) {
                 form.steps.value = entry.defaults.steps;
                 changed = true;
@@ -552,8 +532,6 @@ async function loadModels() {
               }
               if (changed) {
                 console.log("Applied model defaults (method switch):", {
-                  width: entry.defaults.width,
-                  height: entry.defaults.height,
                   steps: entry.defaults.steps,
                   cfg: entry.defaults.cfg,
                   model: entry.modelId,
@@ -576,14 +554,6 @@ async function loadModels() {
         console.log("Selected model entry:", entry);
         if (entry?.defaults) {
           let changed = false;
-          if (entry.defaults.width != null) {
-            form.width.value = entry.defaults.width;
-            changed = true;
-          }
-          if (entry.defaults.height != null) {
-            form.height.value = entry.defaults.height;
-            changed = true;
-          }
           if (entry.defaults.steps != null) {
             form.steps.value = entry.defaults.steps;
             changed = true;
@@ -594,8 +564,6 @@ async function loadModels() {
           }
           if (changed) {
             console.log("Applied model defaults:", {
-              width: entry.defaults.width,
-              height: entry.defaults.height,
               steps: entry.defaults.steps,
               cfg: entry.defaults.cfg,
               model: entry.modelId,
@@ -721,8 +689,7 @@ form.addEventListener("submit", async (e) => {
     prompt: form.prompt.value.trim(),
     negative_prompt: form.negative_prompt.value.trim(),
     model: modelSel.value,
-    width: Number(form.width.value),
-    height: Number(form.height.value),
+    aspect_ratio: form.aspect_ratio.value,
     steps: Number(form.steps.value),
     cfg: Number(form.cfg.value),
     method: methodSel ? methodSel.value : undefined,

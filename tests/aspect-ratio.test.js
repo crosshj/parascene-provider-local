@@ -53,7 +53,7 @@ describe("aspect-ratio", () => {
         { aspect_ratio: "1:1" },
         { width: 640, height: 640 },
       ),
-    ).toEqual({ width: 640, height: 640 });
+    ).toEqual({ aspectRatio: "1:1", width: 640, height: 640 });
   });
 
   it("rejects invalid aspect_ratio strings", () => {
@@ -67,13 +67,19 @@ describe("aspect-ratio", () => {
     expect(detectAspectRatioFromDimensions(768, 1344)).toBe("9:16");
   });
 
-  it("resolveGenerationDimensions prefers explicit width/height", () => {
+  it("takes size from aspect_ratio only, never width/height", () => {
     expect(
-      resolveGenerationDimensions(
-        { width: 800, height: 600, aspect_ratio: "16:9" },
-        { width: 1024, height: 1024 },
-      ),
-    ).toEqual({ width: 800, height: 600 });
+      resolveGenerationDimensions({
+        width: 800,
+        height: 600,
+        aspect_ratio: "16:9",
+      }),
+    ).toEqual({ aspectRatio: "16:9", width: 1344, height: 768 });
+    expect(resolveGenerationDimensions({ width: 800, height: 600 })).toEqual({
+      aspectRatio: "1:1",
+      width: 1024,
+      height: 1024,
+    });
   });
 
   describe("resolveAspectRatioFromInputImage", () => {

@@ -10,6 +10,13 @@ const RATIO_KEY_RE = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/;
 
 /** Comfy-friendly pixel pairs per workflow base size (multiples of 16). */
 const DIMENSIONS_BY_BASE = {
+  // Bernini-R video ships at 480x832 (Wan 480p).
+  480: {
+    "1:1": { width: 640, height: 640 },
+    "16:9": { width: 832, height: 480 },
+    "9:16": { width: 480, height: 832 },
+    "4:5": { width: 576, height: 720 },
+  },
   512: {
     "1:1": { width: 512, height: 512 },
     "16:9": { width: 768, height: 432 },
@@ -70,6 +77,7 @@ function normalizeBase(baseWidth, baseHeight) {
     Number.isFinite(w) && w > 0 ? w : 1024,
     Number.isFinite(h) && h > 0 ? h : 1024,
   );
+  if (short <= 480) return 480;
   if (short <= 512) return 512;
   if (short <= 640) return 640;
   return 1024;
@@ -132,37 +140,16 @@ function detectAspectRatioFromDimensions(
 }
 
 /**
- * Resolve width/height from body: explicit dimensions beat aspect_ratio; else aspect_ratio; else omit.
+ * Translate the request's aspect ratio to a standard size. Aspect ratio is the
+ * only size a caller controls: a width or height in the body is never read.
  */
 function resolveGenerationDimensions(body, defaults = {}) {
-  const defW = defaults.width ?? 1024;
-  const defH = defaults.height ?? 1024;
-
-  const rawW = body.width;
-  const rawH = body.height;
-  const hasWidth =
-    rawW !== undefined && rawW !== null && Number.isFinite(Number(rawW));
-  const hasHeight =
-    rawH !== undefined && rawH !== null && Number.isFinite(Number(rawH));
-
-  if (hasWidth && hasHeight) {
-    return {
-      width: Math.floor(Number(rawW)),
-      height: Math.floor(Number(rawH)),
-    };
-  }
-
-  const aspectRaw = body.aspect_ratio;
-  if (aspectRaw !== undefined && aspectRaw !== null && String(aspectRaw).trim()) {
-    const { width, height } = resolveAspectRatioDimensions(
-      aspectRaw,
-      defW,
-      defH,
-    );
-    return { width, height };
-  }
-
-  return { width: undefined, height: undefined };
+  const { requested, width, height } = resolveAspectRatioDimensions(
+    body.aspect_ratio ?? body.aspectRatio,
+    defaults.width ?? 1024,
+    defaults.height ?? 1024,
+  );
+  return { aspectRatio: requested, width, height };
 }
 
 /**

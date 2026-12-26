@@ -2,8 +2,7 @@
 
 /**
  * Single source of truth for width/height/steps/cfg shown in app.html and sent
- * to Comfy: values are read from each workflow's JSON template (KSampler "31",
- * latent "27" or "39").
+ * to Comfy: values are read from each workflow's JSON template.
  */
 
 const fs = require("fs");
@@ -103,6 +102,35 @@ function _extractFromWorkflowJson(wf) {
   return null;
 }
 
+/** A literal size, or the square a ResolutionSelector's megapixels stand for. */
+function _latentSize(wf, latent) {
+  const { width, height } = latent.inputs;
+  if (Number.isFinite(width) && Number.isFinite(height)) {
+    return { width, height };
+  }
+  const selector = Array.isArray(width) ? wf[width[0]] : null;
+  if (selector?.class_type !== "ResolutionSelector") return null;
+  const megapixels = Number(selector.inputs?.megapixels);
+  if (!(megapixels > 0)) return null;
+  const side = Math.round((Math.sqrt(megapixels) * 1024) / 16) * 16;
+  return { width: side, height: side };
+}
+
+/** Text-to-image graphs whose node ids differ from the classic layout. */
+function _extractTextToImage(wf) {
+  const nodes = Object.values(wf);
+  const latent = nodes.find((node) =>
+    /^Empty\w*LatentImage$/.test(String(node?.class_type || "")),
+  );
+  const sampler = nodes.find((node) => node?.class_type === "KSampler");
+  const size = latent?.inputs ? _latentSize(wf, latent) : null;
+  if (!size || !sampler?.inputs) return null;
+  const steps = Number(sampler.inputs.steps);
+  const cfg = Number(sampler.inputs.cfg);
+  if (!Number.isFinite(steps) || !Number.isFinite(cfg)) return null;
+  return { steps, cfg, ...size };
+}
+
 function _loadTemplateDefaults(managedWorkflowId) {
   if (_cache[managedWorkflowId] !== undefined) {
     return _cache[managedWorkflowId];
@@ -124,7 +152,9 @@ function _loadTemplateDefaults(managedWorkflowId) {
     _cache[managedWorkflowId] = null;
     return null;
   }
-  const extracted = _extractFromWorkflowJson(wf);
+  const extracted =
+    _extractFromWorkflowJson(wf) ||
+    (segment === "text2image" ? _extractTextToImage(wf) : null);
   _cache[managedWorkflowId] = extracted;
   return extracted;
 }
@@ -139,7 +169,8 @@ function getModelDefaults(family, fileName, managedWorkflowId) {
   }
 
   const base = _loadTemplateDefaults(managedWorkflowId);
-  const fallback = { steps: 20, cfg: 7.0, width: 512, height: 512 };
+  // Never 512 here: an unread template would silently shrink every image.
+  const fallback = { steps: 20, cfg: 7.0, width: 1024, height: 1024 };
   if (!base || !Number.isFinite(base.steps)) {
     return fallback;
   }

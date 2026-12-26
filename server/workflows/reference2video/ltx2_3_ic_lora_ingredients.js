@@ -55,6 +55,19 @@ function LtxIcLoraIngredientsWorkflow(overrides = {}) {
     );
   }
 
+  // The template's canvas is the padded sheet's size. Keep them equal, or a
+  // portrait or square video crops the sides off the reference sheet.
+  if (workflow["722"]?.inputs) {
+    workflow["722"].inputs.target_width = toPositiveInt(
+      overrides.width,
+      workflow["722"].inputs.target_width,
+    );
+    workflow["722"].inputs.target_height = toPositiveInt(
+      overrides.height,
+      workflow["722"].inputs.target_height,
+    );
+  }
+
   applyLtxDuration(workflow, overrides, {
     durationNodeId: "715",
     fpsNodeId: "716",

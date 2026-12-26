@@ -164,8 +164,7 @@ async function buildComfyArgs(body, outputDir) {
       );
     }
     const entry = buildSyntheticText2videoRegistryEntry(presetKey, preset);
-    const defaults = { width: 768, height: 768 };
-    const { width, height } = resolveGenerationDimensions(body, defaults);
+    const { aspectRatio, width, height } = resolveGenerationDimensions(body);
     const payload = {
       family: preset.family,
       managedWorkflowId: preset.managedWorkflowId,
@@ -184,7 +183,7 @@ async function buildComfyArgs(body, outputDir) {
       cfg: body.cfg,
       fps: body.fps,
       length: body.length,
-      aspectRatio: body.aspect_ratio || body.aspectRatio,
+      aspectRatio,
       expectVideo: true,
     };
     const durationSeconds = resolveDurationSeconds(body);
@@ -318,6 +317,7 @@ async function buildComfyArgs(body, outputDir) {
         `audio2video model "${presetKey}" requires input_images (identity/reference).`,
       );
     }
+    let aspectRatio;
     let width;
     let height;
     let inputImageFilename;
@@ -333,12 +333,12 @@ async function buildComfyArgs(body, outputDir) {
         filename,
         preset.managedWorkflowId,
       );
+      aspectRatio = resolved.aspectRatio;
       width = resolved.width;
       height = resolved.height;
       inputImageFilename = resolved.inputFilename;
     } else {
-      const defaults = { width: 768, height: 768 };
-      ({ width, height } = resolveGenerationDimensions(body, defaults));
+      ({ aspectRatio, width, height } = resolveGenerationDimensions(body));
       inputImageFilename = await ensureAudio2videoPlaceholderImage();
     }
 
@@ -362,7 +362,7 @@ async function buildComfyArgs(body, outputDir) {
       inputAudioFilename: audioFilename,
       useStartingImage: !hasStartingImage,
       promptMagic: body.prompt_magic ?? body.promptMagic,
-      aspectRatio: body.aspect_ratio || body.aspectRatio,
+      aspectRatio,
       expectVideo: true,
     };
     if (inputImageFilename) {
@@ -417,7 +417,7 @@ async function buildComfyArgs(body, outputDir) {
       managedWorkflowId,
     };
 
-    const { width, height, inputFilename } =
+    const { aspectRatio, width, height, inputFilename } =
       await prepareInputImageAspectRatio(body, filename, managedWorkflowId);
 
     let endImageFilename;
@@ -451,7 +451,7 @@ async function buildComfyArgs(body, outputDir) {
       inputImageFilename: inputFilename,
       // LTX i2v prompt magic (Gemma TextGenerate); ignored by Wan / flf2v builders.
       promptMagic: body.prompt_magic ?? body.promptMagic,
-      aspectRatio: body.aspect_ratio || body.aspectRatio,
+      aspectRatio,
       expectVideo: true,
     };
     if (endImageFilename) {
@@ -514,18 +514,10 @@ async function buildComfyArgs(body, outputDir) {
       ? await downloadAudioToComfyInput(inputAudioUrls)
       : [];
 
-    const defaults = { width: 768, height: 768 };
-    let width;
-    let height;
     // Ref images describe subjects, style, or the world; they are not frames.
     // Keep their native aspect ratios and derive the output canvas only from
     // the requested generation aspect ratio.
-    const requestedAspectRatio =
-      String(body.aspect_ratio ?? body.aspectRatio ?? "").trim() || "1:1";
-    ({ width, height } = resolveGenerationDimensions(
-      { ...body, aspect_ratio: requestedAspectRatio },
-      defaults,
-    ));
+    const { aspectRatio, width, height } = resolveGenerationDimensions(body);
 
     const payload = {
       family: preset.family,
@@ -548,7 +540,7 @@ async function buildComfyArgs(body, outputDir) {
       inputVideoFilenames,
       inputAudioFilenames,
       inputImageFilename: inputImageFilenames[0],
-      aspectRatio: body.aspect_ratio || body.aspectRatio,
+      aspectRatio,
       ref_image_size: body.ref_image_size || body.refImageSize,
       expectVideo: true,
     };
@@ -672,7 +664,7 @@ async function buildComfyArgs(body, outputDir) {
     const preset = getImage2imagePreset(modelKey);
     if (preset) {
       const entry = buildSyntheticImage2imageRegistryEntry(modelKey, preset);
-      const { width, height, inputFilename } =
+      const { aspectRatio, width, height, inputFilename } =
         await prepareInputImageAspectRatio(
           body,
           filename,
@@ -693,7 +685,7 @@ async function buildComfyArgs(body, outputDir) {
           seed,
           width,
           height,
-          aspectRatio: body.aspect_ratio || body.aspectRatio,
+          aspectRatio,
           steps: body.steps,
           cfg: body.cfg,
           denoise: body.denoise,
@@ -763,7 +755,10 @@ async function buildComfyArgs(body, outputDir) {
   }
 
   const defaults = getEntryDefaults(entry);
-  const { width, height } = resolveGenerationDimensions(body, defaults);
+  const { aspectRatio, width, height } = resolveGenerationDimensions(
+    body,
+    defaults,
+  );
   const loras = resolveLoraStack(body.loras, {
     method,
     family: entry.family,
@@ -784,7 +779,7 @@ async function buildComfyArgs(body, outputDir) {
       seed,
       width,
       height,
-      aspectRatio: body.aspect_ratio || body.aspectRatio,
+      aspectRatio,
       steps: body.steps,
       cfg: body.cfg,
       denoise: body.denoise,

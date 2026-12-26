@@ -28,7 +28,7 @@ End-to-end path from the browser to a generated image when using the token-gated
 ## 3. User submits “Generate”
 
 - User fills prompt (and optionally negative prompt, dimensions, steps, cfg, seed) and clicks **Generate**.
-- **app-new.js** collects form values into `body` (prompt, model, negative_prompt, width, height, steps, cfg, seed).
+- **app-new.js** collects form values into `body` (prompt, model, negative_prompt, aspect_ratio, steps, cfg, seed). Size is always an aspect ratio; the provider picks the pixels and ignores any width or height.
 
 ---
 

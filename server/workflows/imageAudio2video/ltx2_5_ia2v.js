@@ -79,6 +79,13 @@ function Ltx25Audio2VideoWorkflow(overrides = {}) {
     workflow["5517:4967"].inputs.noise_seed = seed + 1;
   }
 
+  // The second pass doubles the canvas, so the first pass runs at half size.
+  const canvas = workflow["5514:3059"]?.inputs;
+  if (canvas && overrides.width && overrides.height) {
+    canvas.width = toPositiveInt(overrides.width / 2, canvas.width);
+    canvas.height = toPositiveInt(overrides.height / 2, canvas.height);
+  }
+
   applyLtxDuration(workflow, overrides, {
     durationNodeId: "5512",
     durationNodeIds: ["5014:5507"],
