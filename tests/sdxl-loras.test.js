@@ -44,6 +44,9 @@ describe("SDXL LoRA catalog", () => {
       "ultrareal_krea2",
       "realistic_snapshot_zit",
       "film_texture_qwen21",
+      "verite_nsfw_krea2",
+      "mystic_xxx_zit",
+      "thesealpacas_nsfw_qwen21",
       "phoebe_gwg_krea2",
       "phoebe_gwg_zit",
     ]);

@@ -139,6 +139,46 @@ const LORA_CATALOG = [
     triggerWords: [],
     supports: QWEN_IMAGE_SUPPORTS,
   },
+  // NSFW. The app only offers these to people who have NSFW turned on.
+  {
+    id: "verite_nsfw_krea2",
+    label: "Vérité NSFW Krea 2",
+    file: "_community\\krea2\\verite_realism_v5.safetensors",
+    source: {
+      civitaiVersionId: 3431552,
+      sha256:
+        "e947ebc07ee627796196b6dc551326c387ca81af173a5df72a789f135cd21f0b",
+    },
+    defaultStrength: 0.8,
+    triggerWords: [],
+    supports: KREA2_SUPPORTS,
+  },
+  {
+    id: "mystic_xxx_zit",
+    label: "Mystic XXX Z-Image",
+    file: "_community\\z-image\\mystic_xxx_zit_v7.safetensors",
+    source: {
+      civitaiVersionId: 2855359,
+      sha256:
+        "f764a428f0f6331eb70dd10ae6927d5366040eb0ceeeb10b1acf236ed11d27b3",
+    },
+    defaultStrength: 0.8,
+    triggerWords: [],
+    supports: Z_IMAGE_SUPPORTS,
+  },
+  {
+    id: "thesealpacas_nsfw_qwen21",
+    label: "TheseAlpacas NSFW Qwen 2.1",
+    file: "_community\\qwen-image\\thesealpacas_nsfw_qwen21_v2.safetensors",
+    source: {
+      civitaiVersionId: 3357315,
+      sha256:
+        "83aba822ad8ee10a1e836828f5088259d93bce7b5f3419b46dbc0258c2be46a9",
+    },
+    defaultStrength: 0.9,
+    triggerWords: [],
+    supports: QWEN_IMAGE_SUPPORTS,
+  },
   // Characters. Ids and files are name_creator, matching the @tag, then the model family.
   {
     id: "phoebe_gwg_krea2",
