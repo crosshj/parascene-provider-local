@@ -41,13 +41,18 @@ describe("SDXL LoRA catalog", () => {
       "super_eye_detailer_xl",
       "realistic_skin_texture_xl",
       "hand_detail_xl",
+      "ultrareal_krea2",
+      "realistic_snapshot_zit",
+      "film_texture_qwen21",
     ]);
-    for (const lora of loras) {
-      expect(lora.file).toBeUndefined();
+    for (const lora of loras.slice(0, 5)) {
       expect(lora.supports).toEqual([
         { method: "text2image", family: "sdxl" },
         { method: "text2image", family: "pony" },
       ]);
+    }
+    for (const lora of loras) {
+      expect(lora.file).toBeUndefined();
       expect(Array.isArray(lora.trigger_words)).toBe(true);
       expect(typeof lora.default_strength).toBe("number");
     }

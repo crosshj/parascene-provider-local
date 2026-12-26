@@ -2,6 +2,7 @@
 
 const path = require("path");
 const fs = require("fs");
+const { applyModelLoraStack } = require("../_lora-stack.js");
 
 const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "krea2_turbo.json"), "utf8"),
@@ -53,6 +54,13 @@ function Krea2TurboWorkflow(overrides = {}) {
       overrides.diffusionModelComfyName,
     );
   }
+
+  applyModelLoraStack(workflow, overrides.loras, {
+    nodeId: "30:lora",
+    loader: "30:10",
+    target: "30:22",
+    input: "on_false",
+  });
 
   return workflow;
 }

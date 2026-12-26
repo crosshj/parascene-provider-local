@@ -2,6 +2,7 @@
 
 const path = require("path");
 const fs = require("fs");
+const { applyModelLoraStack } = require("../_lora-stack.js");
 const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "zimage-diffusion.json"), "utf8"),
 );
@@ -53,6 +54,12 @@ function ZimageWorkflow(overrides = {}) {
       workflow["39"].inputs.height,
     );
   }
+  applyModelLoraStack(workflow, overrides.loras, {
+    nodeId: "lora",
+    loader: "38",
+    target: "41",
+  });
+
   return workflow;
 }
 

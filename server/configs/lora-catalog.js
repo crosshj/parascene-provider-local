@@ -1,7 +1,8 @@
 "use strict";
 
 /**
- * API LoRAs. To add one: put the file in D:\comfy_models\loras\_community\sdxl
+ * API LoRAs. To add one: put the file in the base model's folder under
+ * D:\comfy_models\loras\_community (sdxl, krea2, z-image, qwen-image)
  * and append an entry here. `file` is the Comfy lora_name (relative to the
  * loras folder). The public capabilities list does not include `file`.
  *
@@ -10,9 +11,16 @@
  * `defaultStrength` is model strength. CLIP is left untouched.
  * Pony is included because those checkpoints are SDXL.
  */
-const TEXT2IMAGE_SUPPORTS = [
+const SDXL_SUPPORTS = [
   { method: "text2image", family: "sdxl" },
   { method: "text2image", family: "pony" },
+];
+const KREA2_SUPPORTS = [{ method: "text2image", family: "krea2" }];
+const Z_IMAGE_SUPPORTS = [{ method: "text2image", family: "z-image" }];
+/** Qwen Image 2.1 and its turbo distill are separate registry families. */
+const QWEN_IMAGE_SUPPORTS = [
+  { method: "text2image", family: "qwen-image" },
+  { method: "text2image", family: "qwen-image-turbo" },
 ];
 
 const LORA_CATALOG = [
@@ -22,7 +30,7 @@ const LORA_CATALOG = [
     file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
     defaultStrength: 1.5,
     triggerWords: [],
-    supports: TEXT2IMAGE_SUPPORTS,
+    supports: SDXL_SUPPORTS,
   },
   {
     id: "xl_more_art_full",
@@ -30,7 +38,7 @@ const LORA_CATALOG = [
     file: "_community\\sdxl\\xl_more_art_full_v1.safetensors",
     defaultStrength: 0.8,
     triggerWords: ["Aerial"],
-    supports: TEXT2IMAGE_SUPPORTS,
+    supports: SDXL_SUPPORTS,
   },
   {
     id: "super_eye_detailer_xl",
@@ -44,7 +52,7 @@ const LORA_CATALOG = [
       "perfect skin texture",
       "freckles",
     ],
-    supports: TEXT2IMAGE_SUPPORTS,
+    supports: SDXL_SUPPORTS,
   },
   {
     id: "realistic_skin_texture_xl",
@@ -57,7 +65,7 @@ const LORA_CATALOG = [
       "detailed skin",
       "realistic skin",
     ],
-    supports: TEXT2IMAGE_SUPPORTS,
+    supports: SDXL_SUPPORTS,
   },
   {
     id: "hand_detail_xl",
@@ -65,7 +73,31 @@ const LORA_CATALOG = [
     file: "_community\\sdxl\\hand_detail_xl.safetensors",
     defaultStrength: 0.8,
     triggerWords: ["hand"],
-    supports: TEXT2IMAGE_SUPPORTS,
+    supports: SDXL_SUPPORTS,
+  },
+  {
+    id: "ultrareal_krea2",
+    label: "UltraReal Krea 2",
+    file: "_community\\krea2\\ultra_real_krea2_v3.safetensors",
+    defaultStrength: 0.7,
+    triggerWords: [],
+    supports: KREA2_SUPPORTS,
+  },
+  {
+    id: "realistic_snapshot_zit",
+    label: "Realistic Snapshot Z-Image",
+    file: "_community\\z-image\\RealisticSnapshot-Zimage-Turbov5.safetensors",
+    defaultStrength: 0.6,
+    triggerWords: [],
+    supports: Z_IMAGE_SUPPORTS,
+  },
+  {
+    id: "film_texture_qwen21",
+    label: "35mm Film Texture Qwen 2.1",
+    file: "_community\\qwen-image\\krea2_film_texture_qwen21_r64_000002500.safetensors",
+    defaultStrength: 0.6,
+    triggerWords: [],
+    supports: QWEN_IMAGE_SUPPORTS,
   },
 ];
 

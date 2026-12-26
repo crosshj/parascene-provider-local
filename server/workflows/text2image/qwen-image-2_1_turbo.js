@@ -2,6 +2,7 @@
 
 const path = require("path");
 const fs = require("fs");
+const { applyModelLoraStack } = require("../_lora-stack.js");
 
 const WORKFLOW_TEMPLATE = JSON.parse(
   fs.readFileSync(path.join(__dirname, "qwen-image-2_1_turbo.json"), "utf8"),
@@ -46,6 +47,12 @@ function QwenImage21TurboWorkflow(overrides = {}) {
       workflow["459:456"].inputs.height,
     );
   }
+
+  applyModelLoraStack(workflow, overrides.loras, {
+    nodeId: "459:lora",
+    loader: "459:451",
+    target: "459:490",
+  });
 
   return workflow;
 }

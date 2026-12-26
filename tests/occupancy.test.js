@@ -65,6 +65,9 @@ jest.mock("../server/lib/comfy-args.js", () => ({
 
 const { occupancyPeek, reloadPersistedQueueForTests } = require("../server/lib/scheduler.js");
 const { handleApiPost } = require("../server/handlers/api.js");
+const {
+  BASE_PROVIDER_CAPABILITIES,
+} = require("../server/configs/provider-api-config.js");
 
 const TOKEN = "parascene-local-dev-token";
 const OUTPUT_DIR = path.join(process.env.DATA_ROOT, "out");
@@ -148,7 +151,9 @@ describe("occupancy query", () => {
     });
     expect(res.statusCode).toBe(200);
     expect(res.body.supported).toBe(true);
-    expect(res.body.cost).toBe(1);
+    const { credits } = BASE_PROVIDER_CAPABILITIES.methods.text2video;
+    expect(credits).toBeGreaterThan(0);
+    expect(res.body.cost).toBe(credits);
     expect(res.body.idle).toBe(true);
     expect(res.body.ahead).toBe(0);
     expect(res.body.job_id).toBeUndefined();
