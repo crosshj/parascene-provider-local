@@ -1,5 +1,8 @@
 "use strict";
 
+// handlers/api.js reads the key when it loads.
+process.env.PARASCENE_API_KEY = "provider-key";
+
 const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
@@ -33,7 +36,6 @@ const auth = { authorization: "Bearer provider-key" };
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "loras-"));
   process.env.LORAS_ROOT = root;
-  process.env.PARASCENE_API_KEY = "provider-key";
   entry.source = {
     civitaiVersionId: 42,
     sha256: crypto.createHash("sha256").update(body).digest("hex"),
@@ -56,7 +58,6 @@ afterEach(async () => {
   global.fetch = realFetch;
   entry.source = realSource;
   delete process.env.LORAS_ROOT;
-  delete process.env.PARASCENE_API_KEY;
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -125,8 +126,6 @@ it("guards both routes", () => {
   expect(call(handleLorasSync, auth).status).toBe(400);
   process.env.LORAS_ROOT = path.join(root, "absent");
   expect(call(handleLorasSync, { ...auth, "x-civitai-token": TOKEN }).status).toBe(409);
-  delete process.env.PARASCENE_API_KEY;
-  expect(call(handleLorasGet, { authorization: "Bearer parascene-local-dev-token" }).status).toBe(503);
   expect(global.fetch).not.toHaveBeenCalled();
 });
 
