@@ -190,27 +190,31 @@ function listPublicLoras(filter = () => true) {
 
 /**
  * Turn a request `loras` array into the stack the workflow should apply.
- * Unknown ids, unsupported method/family pairs, and strength 0 are dropped.
- * So is anything `isUsable` rejects, such as a file that is not on disk yet.
+ * Strength 0 means off and is left out. Anything else that cannot be applied throws,
+ * because the picture would quietly come out without the person or look asked for:
+ * an unknown id, a method or family it does not support, or a file `isUsable` rejects.
  */
 function resolveLoraStack(raw, { method, family, isUsable = () => true } = {}) {
   if (!Array.isArray(raw) || !raw.length) return [];
   const stack = [];
+  if (raw.length > MAX_LORA_STACK) {
+    throw new Error(`Too many LoRAs. The most is ${MAX_LORA_STACK}.`);
+  }
   for (const item of raw) {
-    if (stack.length >= MAX_LORA_STACK) break;
-    if (!item || typeof item !== "object") continue;
-    const id = String(item.id || "").trim();
+    const id = String(item?.id || "").trim();
+    const requested = Number(item?.strength);
+    if (id && requested === 0 && item.strength != null) continue;
     const entry = byId.get(id);
-    if (!entry || !loraSupports(entry, method, family)) continue;
-    if (!isUsable(entry)) {
-      console.warn(`[loras] skipped ${id}: not installed`);
-      continue;
+    if (!entry) throw new Error(`Unknown LoRA: "${id}".`);
+    if (!loraSupports(entry, method, family)) {
+      throw new Error(`The LoRA "${entry.label}" does not work with this model.`);
     }
-    const requested = Number(item.strength);
+    if (!isUsable(entry)) {
+      throw new Error(`The LoRA "${entry.label}" is not installed yet.`);
+    }
     const strength = Number.isFinite(requested)
       ? requested
       : entry.defaultStrength;
-    if (strength === 0) continue;
     stack.push({
       id: entry.id,
       file: entry.file,

@@ -61,14 +61,12 @@ describe("SDXL LoRA catalog", () => {
     expect(BASE_PROVIDER_CAPABILITIES.loras).toEqual(loras);
   });
 
-  it("keeps supported rows in order and drops the rest", () => {
+  it("keeps rows in order and leaves out strength 0", () => {
     const stack = resolveLoraStack(
       [
-        { id: "nope", strength: 1 },
         { id: "hand_detail_xl", strength: 0.4 },
         { id: "detail_tweaker_xl", strength: 0 },
         { id: "super_eye_detailer_xl" },
-        "detail_tweaker_xl",
       ],
       { method: "text2image", family: "sdxl" },
     );
@@ -86,17 +84,22 @@ describe("SDXL LoRA catalog", () => {
     ]);
   });
 
-  it("drops the stack when the method or family is not supported", () => {
+  it("refuses a LoRA it does not know or cannot use with the model", () => {
     const request = [{ id: "detail_tweaker_xl", strength: 1.5 }];
-    expect(
+    for (const bad of [{ id: "nope", strength: 1 }, "detail_tweaker_xl", null]) {
+      expect(() =>
+        resolveLoraStack([bad], { method: "text2image", family: "sdxl" }),
+      ).toThrow(/Unknown LoRA/);
+    }
+    expect(() =>
       resolveLoraStack(request, { method: "image2image", family: "sdxl" }),
-    ).toEqual([]);
-    expect(
+    ).toThrow(/does not work with this model/);
+    expect(() =>
       resolveLoraStack(request, { method: "text2image", family: "flux" }),
-    ).toEqual([]);
-    expect(
+    ).toThrow(/does not work with this model/);
+    expect(() =>
       resolveLoraStack(request, { method: "image2image", family: "pony" }),
-    ).toEqual([]);
+    ).toThrow(/does not work with this model/);
     expect(
       resolveLoraStack(request, { method: "text2image", family: "pony" }),
     ).toEqual([
@@ -159,7 +162,7 @@ describe("SDXL text-to-image LoRA stack", () => {
     );
   });
 
-  it("passes a supported stack through buildComfyArgs and ignores it otherwise", async () => {
+  it("passes a supported stack through buildComfyArgs and refuses it otherwise", async () => {
     resolveModel.mockReturnValue(SDXL);
     const supported = await buildComfyArgs(
       {
@@ -168,7 +171,6 @@ describe("SDXL text-to-image LoRA stack", () => {
         method: "text2image",
         loras: [
           { id: "detail_tweaker_xl", strength: 1.2 },
-          { id: "missing", strength: 1 },
         ],
       },
       "/tmp",
@@ -182,7 +184,7 @@ describe("SDXL text-to-image LoRA stack", () => {
     ]);
 
     resolveModel.mockReturnValue(FLUX);
-    const ignored = await buildComfyArgs(
+    const refused = buildComfyArgs(
       {
         prompt: "a cat",
         model: FLUX.modelId,
@@ -191,7 +193,7 @@ describe("SDXL text-to-image LoRA stack", () => {
       },
       "/tmp",
     );
-    expect(ignored.payload.loras).toBeUndefined();
+    await expect(refused).rejects.toThrow(/does not work with this model/);
   });
 });
 

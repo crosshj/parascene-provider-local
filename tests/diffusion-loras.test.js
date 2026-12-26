@@ -104,7 +104,6 @@ describe.each(CASES)("$name text-to-image LoRA stack", (item) => {
         model: "fake",
         method: "text2image",
         loras: [
-          { id: "detail_tweaker_xl", strength: 1 },
           { id: item.lora, strength: 0.5 },
         ],
       },

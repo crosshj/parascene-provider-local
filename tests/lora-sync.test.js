@@ -131,10 +131,10 @@ it("guards both routes", () => {
   expect(global.fetch).not.toHaveBeenCalled();
 });
 
-it("skips a requested LoRA that is not installed", () => {
+it("refuses a requested LoRA that is not installed", () => {
   const request = [{ id: entry.id, strength: 0.7 }];
   const options = { method: "text2image", family: "krea2", isUsable: files.isLoraUsable };
-  expect(resolveLoraStack(request, options)).toEqual([]);
+  expect(() => resolveLoraStack(request, options)).toThrow(/is not installed yet/);
   // With no loras folder at all, nothing is known, so nothing is hidden.
   process.env.LORAS_ROOT = path.join(root, "absent");
   expect(resolveLoraStack(request, options)).toHaveLength(1);
