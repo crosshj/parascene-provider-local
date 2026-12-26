@@ -142,12 +142,12 @@ const LORA_CATALOG = [
   // NSFW. The app only offers these to people who have NSFW turned on.
   {
     id: "verite_nsfw_krea2",
-    label: "Vérité NSFW Krea 2",
-    file: "_community\\krea2\\verite_realism_v5.safetensors",
+    label: "Krea 2 NSFW V4.3",
+    file: "_community\\krea2\\krea2_nsfw_v4_3_exp.safetensors",
     source: {
-      civitaiVersionId: 3431552,
+      civitaiVersionId: 3147117,
       sha256:
-        "e947ebc07ee627796196b6dc551326c387ca81af173a5df72a789f135cd21f0b",
+        "6ec564e04eed317ae24093b4907004ac59a7c528d19d025bb41b4d719c4d16ec",
     },
     defaultStrength: 0.8,
     triggerWords: [],
