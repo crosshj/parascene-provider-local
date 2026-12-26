@@ -1,10 +1,10 @@
 "use strict";
 
 /**
- * API LoRAs. To add one: put the file in the base model's folder under
- * D:\comfy_models\loras\_community (sdxl, krea2, z-image, qwen-image)
- * and append an entry here. `file` is the Comfy lora_name (relative to the
- * loras folder). The public capabilities list does not include `file`.
+ * API LoRAs. To add one: append an entry here, deploy, then call
+ * POST /api/loras/sync to download it (see server/lib/lora-sync.js).
+ * `source` is the Civitai version id and the SHA-256 of its file. `file` is the Comfy lora_name (relative to the
+ * loras folder). The public capabilities list does not include `file` or `source`.
  *
  * `supports` is the methods and model families that may apply the LoRA.
  * A request for anything else drops the LoRA and still runs.
@@ -28,6 +28,11 @@ const LORA_CATALOG = [
     id: "detail_tweaker_xl",
     label: "Detail Tweaker XL",
     file: "_community\\sdxl\\detail_tweaker_xl.safetensors",
+    source: {
+      civitaiVersionId: 135867,
+      sha256:
+        "0d9bd1b873a7863e128b4672e3e245838858f71469a3cec58123c16c06f83bd7",
+    },
     defaultStrength: 1.5,
     triggerWords: [],
     supports: SDXL_SUPPORTS,
@@ -36,6 +41,11 @@ const LORA_CATALOG = [
     id: "xl_more_art_full",
     label: "xl_more_art-full",
     file: "_community\\sdxl\\xl_more_art_full_v1.safetensors",
+    source: {
+      civitaiVersionId: 152309,
+      sha256:
+        "15e31fe2b6ae2e77ee47a3ccdf27bd14f7b54ce27c6a58502875fdad26f34460",
+    },
     defaultStrength: 0.8,
     triggerWords: ["Aerial"],
     supports: SDXL_SUPPORTS,
@@ -44,6 +54,11 @@ const LORA_CATALOG = [
     id: "super_eye_detailer_xl",
     label: "Super Eye Detailer XL",
     file: "_community\\sdxl\\super_eye_detailer_xl.safetensors",
+    source: {
+      civitaiVersionId: 1071060,
+      sha256:
+        "a1342cb2bd91ddf8921e07702ec2d64288134ba0c4e5ce8985e659c5fe15753d",
+    },
     defaultStrength: 0.7,
     triggerWords: [
       "detailed eyes",
@@ -58,6 +73,11 @@ const LORA_CATALOG = [
     id: "realistic_skin_texture_xl",
     label: "Realistic Skin Texture XL",
     file: "_community\\sdxl\\realistic_skin_texture_xl.safetensors",
+    source: {
+      civitaiVersionId: 707763,
+      sha256:
+        "88c93dffe46e9fae0d69e0db3da131101230451a76dd55ea3a637584f4a08df5",
+    },
     defaultStrength: 0.6,
     triggerWords: [
       "skin texture style",
@@ -71,6 +91,11 @@ const LORA_CATALOG = [
     id: "hand_detail_xl",
     label: "Hand Detail XL",
     file: "_community\\sdxl\\hand_detail_xl.safetensors",
+    source: {
+      civitaiVersionId: 294259,
+      sha256:
+        "74bf04cb1e0e76556694be03bc0dca928eedc4d53923fbc5d4a7fd07fcb63226",
+    },
     defaultStrength: 0.8,
     triggerWords: ["hand"],
     supports: SDXL_SUPPORTS,
@@ -79,6 +104,11 @@ const LORA_CATALOG = [
     id: "ultrareal_krea2",
     label: "UltraReal Krea 2",
     file: "_community\\krea2\\ultra_real_krea2_v3.safetensors",
+    source: {
+      civitaiVersionId: 3490007,
+      sha256:
+        "55b6d330e66be9f8a358f002a1d891f75777b6e37282ac13628b3b55ffe03fb6",
+    },
     defaultStrength: 0.7,
     triggerWords: [],
     supports: KREA2_SUPPORTS,
@@ -87,6 +117,11 @@ const LORA_CATALOG = [
     id: "realistic_snapshot_zit",
     label: "Realistic Snapshot Z-Image",
     file: "_community\\z-image\\RealisticSnapshot-Zimage-Turbov5.safetensors",
+    source: {
+      civitaiVersionId: 2617751,
+      sha256:
+        "182d7f92475b8d7f792203127738d31270403e86e007fdc7792d324a3406e556",
+    },
     defaultStrength: 0.6,
     triggerWords: [],
     supports: Z_IMAGE_SUPPORTS,
@@ -95,6 +130,11 @@ const LORA_CATALOG = [
     id: "film_texture_qwen21",
     label: "35mm Film Texture Qwen 2.1",
     file: "_community\\qwen-image\\krea2_film_texture_qwen21_r64_000002500.safetensors",
+    source: {
+      civitaiVersionId: 3416647,
+      sha256:
+        "b94be18fa55f8389bd65236690fe03f8609b006e2cc428bfda7235836b94ded8",
+    },
     defaultStrength: 0.6,
     triggerWords: [],
     supports: QWEN_IMAGE_SUPPORTS,
@@ -111,8 +151,8 @@ function loraSupports(entry, method, family) {
   );
 }
 
-function listPublicLoras() {
-  return LORA_CATALOG.map((entry) => ({
+function listPublicLoras(filter = () => true) {
+  return LORA_CATALOG.filter(filter).map((entry) => ({
     id: entry.id,
     label: entry.label,
     default_strength: entry.defaultStrength,
@@ -124,8 +164,9 @@ function listPublicLoras() {
 /**
  * Turn a request `loras` array into the stack the workflow should apply.
  * Unknown ids, unsupported method/family pairs, and strength 0 are dropped.
+ * So is anything `isUsable` rejects, such as a file that is not on disk yet.
  */
-function resolveLoraStack(raw, { method, family } = {}) {
+function resolveLoraStack(raw, { method, family, isUsable = () => true } = {}) {
   if (!Array.isArray(raw) || !raw.length) return [];
   const stack = [];
   for (const item of raw) {
@@ -134,6 +175,10 @@ function resolveLoraStack(raw, { method, family } = {}) {
     const id = String(item.id || "").trim();
     const entry = byId.get(id);
     if (!entry || !loraSupports(entry, method, family)) continue;
+    if (!isUsable(entry)) {
+      console.warn(`[loras] skipped ${id}: not installed`);
+      continue;
+    }
     const requested = Number(item.strength);
     const strength = Number.isFinite(requested)
       ? requested

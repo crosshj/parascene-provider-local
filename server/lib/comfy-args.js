@@ -4,6 +4,7 @@
 const path = require("path");
 const { sanitizePromptText } = require("../handlers/generate.js");
 const { resolveLoraStack } = require("../configs/lora-catalog.js");
+const { isLoraUsable } = require("./lora-files.js");
 const { isAceMusic, resolveAceMusicArgs } = require("../configs/ace-music.js");
 const { resolveScoreSynthArgs } = require("../configs/score-synth.js");
 const { resolveModel } = require("../lib/model-registry.js");
@@ -766,6 +767,7 @@ async function buildComfyArgs(body, outputDir) {
   const loras = resolveLoraStack(body.loras, {
     method,
     family: entry.family,
+    isUsable: isLoraUsable,
   });
 
   return {

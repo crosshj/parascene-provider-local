@@ -24,6 +24,7 @@ function inFlightPollBody(job) {
   return body;
 }
 const { buildComfyArgs } = require("../lib/comfy-args.js");
+const { listUsablePublicLoras } = require("../lib/lora-files.js");
 const { startOrJoin } = require("../lib/generation-uniqueness.js");
 const {
   BASE_PROVIDER_CAPABILITIES,
@@ -177,6 +178,7 @@ function handleApiGet(req, res) {
   if (!ensureAuthorized(req, res)) return;
 
   const payload = JSON.parse(JSON.stringify(BASE_PROVIDER_CAPABILITIES));
+  payload.loras = listUsablePublicLoras();
   payload.status = "operational";
   payload.last_check_at = new Date().toISOString();
   payload.capability_matrix = buildCapabilityMatrix();

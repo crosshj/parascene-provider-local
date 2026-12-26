@@ -26,6 +26,7 @@ const {
   ensureAuthorized,
 } = require("./handlers/api.js");
 const { handleFilesPost, handleFilesGet } = require("./handlers/files.js");
+const { handleLorasGet, handleLorasSync } = require("./handlers/loras.js");
 const { registerCdnRoutes } = require("./handlers/cdn.js");
 const { handleComfyInterrupt } = require("./handlers/comfy-control.js");
 const { startRetentionSweeper } = require("./lib/retention.js");
@@ -70,6 +71,8 @@ app.get("/api/files/*", (req, res, c) => {
   if (!ensureAuthorized(req, res)) return;
   return handleFilesGet(req, res, c);
 });
+app.get("/api/loras", handleLorasGet);
+app.post("/api/loras/sync", handleLorasSync);
 app.post("/api/comfy/interrupt", (req, res, c) => {
   if (!ensureAuthorized(req, res)) return;
   return handleComfyInterrupt(req, res, c);

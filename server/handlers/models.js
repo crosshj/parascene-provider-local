@@ -7,7 +7,7 @@ const { sendJson } = require("../lib/http.js");
 const { hasWorkflow } = require("../workflows/_index.js");
 const { getModels } = require("../lib/model-registry.js");
 const { BASE_MODELS_RESPONSE } = require("../configs/models-api-config.js");
-const { listPublicLoras } = require("../configs/lora-catalog.js");
+const { listUsablePublicLoras } = require("../lib/lora-files.js");
 
 function getMethodFromWorkflowId(managedWorkflowId) {
   const prefix = String(managedWorkflowId || "").split("-")[0];
@@ -70,7 +70,7 @@ function handleModels(_req, res, _ctx) {
   }
 
   payload.methods = methods;
-  payload.loras = listPublicLoras();
+  payload.loras = listUsablePublicLoras();
 
   sendJson(res, 200, payload);
 }
