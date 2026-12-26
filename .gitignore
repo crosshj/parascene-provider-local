@@ -177,3 +177,6 @@ service/scripts/service.generated.xml
 service/scripts/*.exe
 service/scripts/*.xml
 /service/cdn
+
+# Accidental Windows NUL redirection artifacts
+/NUL
