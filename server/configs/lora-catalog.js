@@ -114,6 +114,45 @@ const LORA_CATALOG = [
     supports: KREA2_SUPPORTS,
   },
   {
+    id: "vividly_surreal_krea2",
+    label: "Vividly Surreal Krea 2",
+    file: "_community\\krea2\\vividly_surreal_krea2.safetensors",
+    source: {
+      civitaiVersionId: 3147918,
+      sha256:
+        "7106916770584f0480bdebccc371ff00ec6c5a2434f6c128e1465e35ca4fa709",
+    },
+    defaultStrength: 0.5,
+    triggerWords: [],
+    supports: KREA2_SUPPORTS,
+  },
+  {
+    id: "elegance_niji_krea2",
+    label: "Elegance Niji Krea 2",
+    file: "_community\\krea2\\elegance_niji_krea2_v1.safetensors",
+    source: {
+      civitaiVersionId: 3209626,
+      sha256:
+        "1a71faadb8a68220eb28883ee7ef7d0317a63b0995ce45a76fe927cd99675ceb",
+    },
+    defaultStrength: 0.9,
+    triggerWords: [],
+    supports: KREA2_SUPPORTS,
+  },
+  {
+    id: "enhancer_krea2",
+    label: "Krea 2 Enhancer",
+    file: "_community\\krea2\\krea2_enhancer_v1.safetensors",
+    source: {
+      civitaiVersionId: 3070143,
+      sha256:
+        "ba9e60c6d23626f3a008dfb18b2298265acd0e9549f893b29a731dde48c6dbc3",
+    },
+    defaultStrength: 1,
+    triggerWords: [],
+    supports: KREA2_SUPPORTS,
+  },
+  {
     id: "realistic_snapshot_zit",
     label: "Realistic Snapshot Z-Image",
     file: "_community\\z-image\\RealisticSnapshot-Zimage-Turbov5.safetensors",
